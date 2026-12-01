@@ -133,29 +133,142 @@ export const experience = [
       "Spearheaded responsive Next.js frontend development with Tailwind CSS, shadcn/ui components, and real-time ticketing state integration.",
   },
   {
-    period: "2021 - 2026",
+    period: "2024 - 2025",
+    tag: "Translation",
+    title: "Chinese Translator",
+    subtitle: "Jin Bao Worship, Phnom Penh",
+    description:
+      "Translated spoken and written Mandarin Chinese to Khmer for daily operations and communication.",
+  },
+  {
+    period: "2022 - 2024",
     tag: "Instructional",
-    title: "Language & Tech Instructor",
+    title: "Chinese Instructor",
     subtitle: "Chinese Language Teacher & Tutor",
     description:
-      "Multi-year daily instruction in spoken and written Mandarin Chinese.",
+      "Taught spoken and written Mandarin Chinese to students across multiple levels.",
+  },
+  {
+    period: "2022 - 2023",
+    tag: "IT",
+    title: "IT Support",
+    subtitle: "Sovanphumi School",
+    description:
+      "Maintained school computers, networks, and software, and supported staff with day-to-day technical issues.",
   },
 ];
 
 export const education = [
   {
+    period: "Feb - Dec 2026",
+    tag: "Intensive Program",
+    title: "Korean Software HRD Center (KSHRD)",
+    subtitle: "Basic & Advanced Course Trainee",
+    description:
+      "1,440 hours of full-time training: Java & Spring, Next.js, PostgreSQL, Docker, native iOS, and AI engineering with local LLMs.",
+  },
+  {
+    period: "2022 - 2025",
     tag: "Graduated",
     title: "Royal University of Phnom Penh (RUPP)",
-    subtitle: "Bachelor of Computer Science",
+    subtitle: "Bachelor's Degree in Computer Science",
     description:
       "Focused on core computer science, algorithm design, software architecture, and relational systems.",
   },
   {
-    tag: "Intensive Program",
-    title: "Korean Software HRD Center (KSHRD)",
-    subtitle: "Basic & Advanced Course",
-    description:
-      "Full-stack curriculum: Spring Boot microservices, Next.js, Docker orchestration, Swift iOS, and AI engineering.",
+    period: "2018 - 2024",
+    tag: "Certificate",
+    title: "Jin Bao Worship, Phnom Penh",
+    subtitle: "Chinese Lecture Certificate",
+    description: "Six years of Mandarin Chinese language study.",
+  },
+  {
+    period: "2017 - 2021",
+    tag: "Certificate",
+    title: "Touk Meas High School, Kampot",
+    subtitle: "High School Certificate",
+    description: "Completed upper secondary education.",
+  },
+];
+
+export type TrainingCourse = {
+  name: string;
+  period: string;
+  schedule: string;
+  status: string;
+  tracks: { title: string; items: { label: string; text: string }[] }[];
+};
+
+export const training: TrainingCourse[] = [
+  {
+    name: "Basic Course",
+    period: "Feb 02 - Jul 09, 2026",
+    schedule: "Mon-Fri, 7.5 hrs/day, 810 hours",
+    status: "Completed",
+    tracks: [
+      {
+        title: "Curriculum",
+        items: [
+          { label: "Java", text: "J2SE (Basic Java & OOP concepts), J2EE (Maven & MVC pattern)" },
+          { label: "Web", text: "HTML, CSS, JavaScript, CSS Flexbox, Tailwind CSS, JSON, Next.js" },
+          {
+            label: "Spring",
+            text: "Spring Boot, MyBatis Data Access, Spring RESTful Web Service, Spring Security, JSON Web Token, Thymeleaf Engine",
+          },
+          { label: "Database", text: "Data Modeling, PostgreSQL, SQL (Basic SQL)" },
+          {
+            label: "Additional",
+            text: "Linux, Docker, Version Control (GitHub), UI/UX, AI coding tools (Cursor, Claude Code, Codex, etc.)",
+          },
+        ],
+      },
+    ],
+  },
+  {
+    name: "Advanced Course",
+    period: "Jul 27 - Dec 03, 2026",
+    schedule: "Mon-Fri, 7.5 hrs/day, 630 hours",
+    status: "In Progress",
+    tracks: [
+      {
+        title: "Core Track - AI Engineering: Mastering Local LLM",
+        items: [
+          {
+            label: "LLM Ops",
+            text: "Model deployment and optimization using Python, Ollama, vLLM, and Hugging Face",
+          },
+          { label: "RAG", text: "RAG pipelines built with LangChain and LlamaIndex" },
+        ],
+      },
+      {
+        title: "Additional Course - Spring Advanced & Native iOS",
+        items: [
+          { label: "Containerization", text: "Docker and Docker Compose" },
+          { label: "Enterprise Spring", text: "JPA/Hibernate, OAuth2/Keycloak security" },
+          { label: "Microservices", text: "API Gateway, Service Discovery, event-driven messaging" },
+          {
+            label: "Native iOS",
+            text: "Swift, SwiftUI views and navigation, state management, MVVM, reusable components",
+          },
+          {
+            label: "Networking",
+            text: "REST API, URLSession, Codable, Async/Await, JWT authentication, Keychain, Spring Boot API integration",
+          },
+          {
+            label: "Modern iOS",
+            text: "PhotosPicker, Face ID/Touch ID, local and Firebase push notifications",
+          },
+          {
+            label: "AI Integration",
+            text: "OpenAI/Gemini API, prompt engineering, streaming AI chat, AI agents and tool calling, MCP",
+          },
+          {
+            label: "Testing & Release",
+            text: "Unit testing, performance optimization, TestFlight, App Store Connect submission automation",
+          },
+        ],
+      },
+    ],
   },
 ];
 
@@ -187,7 +300,7 @@ export const contactMethods: ContactMethod[] = [
   {
     icon: "send",
     label: "Telegram",
-    handle: "@sathim",
+    handle: "@MST_Tim",
     description: "Instant messaging, quick syncs & dev updates",
     actionLabel: "Open Chat",
     href: "https://t.me/MST_Tim",
