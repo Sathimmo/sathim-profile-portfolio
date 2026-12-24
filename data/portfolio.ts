@@ -45,8 +45,13 @@ export const projects: Project[] = [
     ],
     highlightTags: ["Spring Boot (Microservices)", "Next.js (Frontend)", "Swift (iOS)"],
     mutedTags: ["Kotlin (AOS - Team)", "Python / RAG", "Vector DB", "REST / WebSocket"],
-    // Add { label: "Repo", variant: "outline", href: "https://…" } once the link exists.
-    actions: [],
+    actions: [
+      {
+        label: "Repo",
+        variant: "outline",
+        href: "https://github.com/14th-Generation-Advanced-Course/ragstudio-web-ui",
+      },
+    ],
   },
   {
     statusLabel: "Production",
@@ -326,5 +331,5 @@ export const contactMethods: ContactMethod[] = [
 export const footer = {
   initials: "MS",
   credit: "Designed & Built by Mork Sathim",
-  stack: "Next.js 14 • Swift • Spring Boot • Tailwind CSS",
+  stack: "Next.js 16 • Swift • Spring Boot • Tailwind CSS",
 };
