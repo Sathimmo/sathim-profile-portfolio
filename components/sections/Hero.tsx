@@ -4,6 +4,7 @@ import { profile } from "@/data/portfolio";
 import Button from "@/components/ui/Button";
 import Panel from "@/components/ui/Panel";
 import StillPlanet from "@/components/space/StillPlanet";
+import StillShip from "@/components/space/StillShip";
 
 export default function Hero() {
   return (
@@ -17,9 +18,12 @@ export default function Hero() {
             {profile.availability.toUpperCase()}
           </div>
 
-          <h1 className="text-5xl font-bold tracking-tight text-ink sm:text-6xl">
-            {profile.name}
-          </h1>
+          <div className="relative w-fit">
+            <h1 className="text-5xl font-bold tracking-tight text-ink sm:text-6xl">
+              {profile.name}
+            </h1>
+            <StillShip className="absolute left-full top-1/2 ml-2 hidden aspect-square w-10 -translate-y-1/2 min-[360px]:block sm:w-12 lg:ml-8 lg:w-20" />
+          </div>
           <p className="mb-5 mt-3 font-display text-lg font-medium text-accent sm:text-xl">
             {profile.role}
           </p>

@@ -2,6 +2,7 @@
 
 import { Component, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import dynamic from "next/dynamic";
+import { endOpening } from "@/lib/space/opening";
 
 const Scene3D = dynamic(() => import("./Scene3D"), { ssr: false });
 const PhoneSky = dynamic(() => import("./PhoneSky"), { ssr: false });
@@ -45,6 +46,10 @@ class StillOnError extends Component<{ children: ReactNode }, { failed: boolean 
     return { failed: true };
   }
 
+  componentDidCatch() {
+    endOpening();
+  }
+
   render() {
     return this.state.failed ? null : this.props.children;
   }
@@ -61,7 +66,11 @@ export default function SpaceBackground({ children }: { children: ReactNode }) {
     let cancel = () => {};
     const start = () => {
       const begin = () => {
-        setWebgl(hasFastWebGL());
+        const fast = hasFastWebGL();
+        const mode = getMode();
+        // The still picture stays, so its parked ship has to show.
+        if (mode === "still" || (mode === "3d" && !fast)) endOpening();
+        setWebgl(fast);
         setReady(true);
       };
       if ("requestIdleCallback" in window) {

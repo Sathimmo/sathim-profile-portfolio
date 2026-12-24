@@ -35,6 +35,13 @@ still below the fold once JavaScript runs, so the page reads fine without it.
 | Phones | `PhoneSky`: a 2D canvas; the 3D code is never downloaded |
 | Reduced motion, no WebGL, no JavaScript | `StillStars` + `StillPlanet`, rendered on the server |
 
+`lib/space/flight.ts` flies the ship for both skies: it measures the page, plans
+a route through the empty margins, and follows the scroll position with GSAP
+ScrollTrigger. The route starts at `[data-ship]` and ends at `[data-landing]`.
+It also plays the opening (first visit only, remembered in `localStorage`) and
+the menu flights. To see the opening again, run
+`localStorage.removeItem("opening-played")` in the console and reload.
+
 The 3D camera uses one unit per CSS pixel, so DOM measurements can be used as
 scene positions. Colours, star layers and planet shapes live in `lib/space/sky.ts`.
 

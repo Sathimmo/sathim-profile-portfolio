@@ -4,7 +4,10 @@ import { useEffect, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import Stars from "./Stars";
 import Planet from "./Planet";
+import Ship from "./Ship";
 import ShootingStar from "./ShootingStar";
+import Warp from "./Warp";
+import { createFlight } from "@/lib/space/flight";
 
 /**
  * The page's only WebGL canvas. The camera is orthographic with one unit per
@@ -13,6 +16,9 @@ import ShootingStar from "./ShootingStar";
  */
 export default function Scene3D({ onLost }: { onLost: () => void }) {
   const [hidden, setHidden] = useState(false);
+  const [flight] = useState(createFlight);
+
+  useEffect(() => flight.start(), [flight]);
 
   useEffect(() => {
     const onVisibility = () => setHidden(document.hidden);
@@ -40,7 +46,10 @@ export default function Scene3D({ onLost }: { onLost: () => void }) {
         document.documentElement.dataset.sky = "3d";
       }}
     >
+      {/* First: it moves the flight that the others read. */}
+      <Ship flight={flight} />
       <Stars />
+      <Warp flight={flight} />
       <ShootingStar />
       <Planet />
     </Canvas>

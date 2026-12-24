@@ -87,6 +87,9 @@ export default function Contact() {
           </div>
         </Panel>
       </Reveal>
+
+      {/* Free space where the ship ends its flight. */}
+      <div data-landing="" aria-hidden="true" className="mx-auto mt-6 h-28 w-56" />
     </section>
   );
 }

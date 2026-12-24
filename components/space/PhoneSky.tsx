@@ -2,7 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import { COLORS, STAR_LAYERS, starCount, starPositions } from "@/lib/space/sky";
+import { createFlight } from "@/lib/space/flight";
 import { createShootingStar } from "@/lib/space/shootingStar";
+import { drawShip } from "@/lib/space/drawShip";
 
 /** Light 2D sky for phones: fewer stars, no 3D code to download. */
 export default function PhoneSky() {
@@ -32,6 +34,8 @@ export default function PhoneSky() {
       );
     };
 
+    const flight = createFlight();
+    const stopFlight = flight.start();
     const shootingStar = createShootingStar();
     let frame = 0;
     let last = 0;
@@ -42,6 +46,8 @@ export default function PhoneSky() {
       const delta = Math.min((now - last) / 1000, 0.05);
       last = now;
       time += delta;
+      flight.update(delta);
+      const { warp } = flight.view;
 
       context.clearRect(0, 0, width, height);
       context.fillStyle = COLORS.star;
@@ -53,6 +59,19 @@ export default function PhoneSky() {
           const y = (((star.y - offset) % height) + height) % height;
           context.fillRect(star.x, y, size, size);
         }
+        if (warp === 0 || index > 1) return;
+        // Light speed lines, away from the middle of the screen.
+        context.globalAlpha = warp * 0.35;
+        context.strokeStyle = COLORS.star;
+        context.beginPath();
+        for (const star of stars) {
+          context.moveTo(star.x, star.y);
+          context.lineTo(
+            star.x + (star.x - width / 2) * warp * 0.55,
+            star.y + (star.y - height / 2) * warp * 0.55
+          );
+        }
+        context.stroke();
       });
 
       const streak = shootingStar.update(delta, width, height);
@@ -70,6 +89,7 @@ export default function PhoneSky() {
         context.stroke();
       }
       context.globalAlpha = 1;
+      drawShip(context, flight.view, time);
     };
 
     const start = () => {
@@ -88,6 +108,7 @@ export default function PhoneSky() {
 
     return () => {
       cancelAnimationFrame(frame);
+      stopFlight();
       observer.disconnect();
       document.removeEventListener("visibilitychange", start);
       delete document.documentElement.dataset.sky;

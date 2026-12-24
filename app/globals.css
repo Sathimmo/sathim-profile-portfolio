@@ -12,7 +12,6 @@
   html {
     background: theme("colors.canvas");
     color-scheme: dark;
-    scroll-behavior: smooth;
     scroll-padding-top: 5rem;
   }
 
@@ -39,6 +38,11 @@
 }
 
 @layer components {
+  /* Sections take focus after a menu flight; they are not controls. */
+  section[tabindex="-1"]:focus {
+    outline: none;
+  }
+
   /* ---------------------------------------------------------------
      Scroll reveal. Elements are visible by default (and in the HTML);
      Reveal.tsx only hides the ones still below the fold, so nothing
@@ -201,11 +205,14 @@
      Sky: the still picture gives way once a moving sky has drawn.
      --------------------------------------------------------------- */
   .still-stars,
-  .still-planet {
+  .still-planet,
+  .still-ship {
     transition: opacity 0.6s ease;
   }
 
   [data-sky] .still-stars,
+  [data-sky] .still-ship,
+  [data-opening] .still-ship,
   [data-sky="3d"] .still-planet {
     opacity: 0;
   }
@@ -267,10 +274,6 @@
 
 /* Reduced motion: everything visible and still. */
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
   *,
   *::before,
   *::after {
