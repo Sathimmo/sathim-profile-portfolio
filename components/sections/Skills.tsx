@@ -2,7 +2,7 @@ import { Server, Monitor, Smartphone, BrainCircuit, Sparkles } from "lucide-reac
 import { skillGroups, SkillGroup } from "@/data/portfolio";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
-import SpotlightCard from "@/components/ui/SpotlightCard";
+import Panel from "@/components/ui/Panel";
 
 const icons: Record<SkillGroup["icon"], typeof Server> = {
   server: Server,
@@ -25,36 +25,29 @@ export default function Skills() {
         {skillGroups.map((group, index) => {
           const Icon = icons[group.icon];
           return (
-            <Reveal
-              key={group.title}
-              direction="up"
-              delay={index * 110}
-              scale
-              className="h-full"
-            >
-              <SpotlightCard
-                tilt={6}
-                className="group/card h-full rounded-2xl border border-border-subtle bg-surface/80 p-5 glass"
+            <Reveal key={group.title} delay={index * 50} className="h-full">
+              <Panel
+                className="h-full"
+                headerAs="h3"
+                header={
+                  <>
+                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    {group.title}
+                  </>
+                }
               >
-                <span className="mb-4 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-accent/15 text-accent transition-all duration-500 ease-spring group-hover/card:scale-110 group-hover/card:bg-accent/25 group-hover/card:shadow-[0_0_20px_-4px_rgba(52,211,153,0.8)]">
-                  <Icon className="h-5 w-5 transition-transform duration-500 ease-spring group-hover/card:rotate-[-8deg]" />
-                </span>
-                <h3 className="mb-1.5 text-base font-semibold text-ink">{group.title}</h3>
-                <p className="mb-4 text-xs leading-relaxed text-ink-muted">
+                <p className="mb-4 text-sm leading-relaxed text-ink-muted">
                   {group.description}
                 </p>
-                <ul className="space-y-2">
+                <ul className="space-y-2.5">
                   {group.tags.map((tag) => (
-                    <li
-                      key={tag}
-                      className="group/tag flex items-center justify-between text-xs text-ink-muted transition-all duration-300 ease-smooth hover:translate-x-1 hover:text-ink"
-                    >
-                      <span>{tag}</span>
-                      <span className="h-1 w-1 rounded-full bg-accent transition-all duration-300 group-hover/tag:w-3" />
+                    <li key={tag} className="flex items-center gap-2.5 text-sm text-ink">
+                      <span className="h-1 w-1 shrink-0 bg-accent" aria-hidden="true" />
+                      {tag}
                     </li>
                   ))}
                 </ul>
-              </SpotlightCard>
+              </Panel>
             </Reveal>
           );
         })}

@@ -43,15 +43,14 @@ export default function Navbar() {
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex justify-center px-4 pt-4 sm:pt-5">
       {/*
-        Five labels do not fit a 320px viewport, so the pill is allowed to
+        Five labels do not fit a 320px viewport, so the bar is allowed to
         scroll horizontally rather than overflow the screen. On wider screens
         it shrinks to fit its content and the scrolling never engages.
       */}
       <nav
-        className={`no-scrollbar pointer-events-auto flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border px-1.5 py-1.5 transition-colors duration-500 ease-smooth sm:gap-1 sm:px-2 ${
-          scrolled
-            ? "border-border bg-canvas-elevated/80 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.95)] glass"
-            : "border-transparent bg-transparent"
+        aria-label="Main"
+        className={`no-scrollbar pointer-events-auto flex max-w-full items-center overflow-x-auto border p-1 transition-colors duration-300 sm:gap-1 ${
+          scrolled ? "border-line bg-canvas/95" : "border-transparent"
         }`}
       >
         {links.map((link) => {
@@ -61,13 +60,10 @@ export default function Navbar() {
               key={link.id}
               href={`#${link.id}`}
               aria-current={isActive ? "true" : undefined}
-              className={`relative shrink-0 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[11px] font-medium transition-colors duration-300 sm:px-4 sm:text-[13px] ${
-                isActive ? "text-canvas" : "text-ink-muted hover:text-ink"
+              className={`shrink-0 whitespace-nowrap px-2.5 py-2 font-display text-[13px] font-medium transition-colors duration-200 -outline-offset-2 sm:px-4 sm:text-sm ${
+                isActive ? "bg-accent text-canvas" : "text-ink-muted hover:text-ink"
               }`}
             >
-              {isActive && (
-                <span className="absolute inset-0 -z-10 rounded-full bg-accent shadow-[0_0_20px_-4px_rgba(52,211,153,0.8)] animate-scale-in" />
-              )}
               {link.label}
             </a>
           );

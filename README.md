@@ -1,6 +1,6 @@
 # Mork Sathim — Portfolio
 
-Next.js 16 / React 19 portfolio site with a dependency-free motion layer.
+Next.js 16 / React 19 portfolio site.
 
 ## Getting Started
 
@@ -17,16 +17,13 @@ npm run lint    # eslint (flat config)
 
 ## Motion system
 
-Animation uses CSS keyframes plus three small client primitives — no animation
-library. See `components/ui/Reveal.tsx` (scroll reveal), `SpotlightCard.tsx`
-(pointer spotlight + 3D tilt) and `MagneticLink.tsx`.
-
-Pointer effects write CSS custom properties instead of React state, so they run
-on the compositor without re-rendering. Every effect is disabled under
+See `components/ui/Reveal.tsx` (scroll reveal) and `components/ui/Panel.tsx`
+(control panel shape + 3D tilt). Pointer effects write CSS custom properties
+instead of React state, so they never re-render. Every effect is disabled under
 `prefers-reduced-motion`, read via `lib/usePrefersReducedMotion.ts`.
 
-Reveal elements start at `opacity: 0` and are shown by JavaScript, so
-`app/layout.tsx` carries a `<noscript>` rule that forces them visible.
+All text is rendered visible in the HTML. `Reveal` only hides elements that are
+still below the fold once JavaScript runs, so the page reads fine without it.
 
 ## Security
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-/** Thin gradient bar pinned to the top of the viewport that tracks read progress. */
+/** Thin bar pinned to the top of the viewport that tracks read progress. */
 export default function ScrollProgress() {
   const ref = useRef<HTMLDivElement | null>(null);
 
@@ -39,7 +39,7 @@ export default function ScrollProgress() {
     <div className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px]">
       <div
         ref={ref}
-        className="h-full w-full origin-left scale-x-0 bg-gradient-to-r from-accent-dark via-accent to-accent-muted shadow-[0_0_12px_rgba(52,211,153,0.6)]"
+        className="h-full w-full origin-left scale-x-0 bg-accent"
       />
     </div>
   );

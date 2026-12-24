@@ -4,7 +4,7 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import Button from "@/components/ui/Button";
 import Tag from "@/components/ui/Tag";
 import Reveal from "@/components/ui/Reveal";
-import SpotlightCard from "@/components/ui/SpotlightCard";
+import Panel from "@/components/ui/Panel";
 
 export default function FeaturedProjects() {
   return (
@@ -20,43 +20,29 @@ export default function FeaturedProjects() {
         {projects.map((project, index) => (
           <Reveal
             key={project.title}
-            direction={index % 2 === 0 ? "right" : "left"}
-            delay={index * 120}
+            delay={index * 80}
             className="h-full"
           >
-            <SpotlightCard
+            <Panel
               as="article"
               tilt={3}
-              className="flex h-full flex-col rounded-2xl border border-border-subtle bg-surface/80 p-6 glass"
-            >
-              <div className="mb-4 flex items-center justify-between gap-2 text-xs">
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`inline-flex items-center rounded-md px-2.5 py-1 font-medium transition-colors duration-300 ${
-                      project.statusVariant === "active"
-                        ? "border border-border text-ink-muted"
-                        : "bg-accent/15 text-accent"
-                    }`}
-                  >
-                    {project.statusLabel}
-                  </span>
+              className="h-full"
+              bodyClassName="flex flex-col p-5 sm:p-6"
+              header={
+                <div className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                  <span>{project.statusLabel}</span>
                   <span className="text-ink-faint">{project.group}</span>
-                </div>
-                {project.statusVariant === "active" ? (
-                  <span className="inline-flex items-center gap-1.5 text-accent">
-                    <span className="relative flex h-1.5 w-1.5">
-                      <span className="absolute inline-flex h-full w-full animate-pulse-ring rounded-full bg-accent" />
-                      <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
-                    </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    {project.statusVariant === "active" && (
+                      <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+                    )}
                     {project.rightTag}
                   </span>
-                ) : (
-                  <Tag variant="outline">{project.rightTag}</Tag>
-                )}
-              </div>
-
-              <h3 className="group/title mb-2 flex items-center gap-2 text-xl font-semibold text-ink">
-                <Folder className="h-5 w-5 text-accent transition-transform duration-500 ease-spring group-hover/title:-rotate-6 group-hover/title:scale-110" />
+                </div>
+              }
+            >
+              <h3 className="mb-2 flex items-center gap-2 text-2xl font-semibold text-ink">
+                <Folder className="h-5 w-5 text-accent" aria-hidden="true" />
                 {project.title}
               </h3>
 
@@ -65,14 +51,14 @@ export default function FeaturedProjects() {
               </p>
 
               {project.role.length > 0 && (
-                <div className="mb-5 space-y-3 rounded-xl border border-border-subtle bg-canvas/60 p-4 transition-colors duration-400 hover:border-accent/25">
+                <div className="mb-5 space-y-3 border-l border-line bg-canvas/60 p-4">
                   {project.role.map((item) => (
                     <div key={item.heading}>
-                      <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-accent">
-                        <Users className="h-3.5 w-3.5" />
+                      <div className="mb-1 flex items-center gap-1.5 font-mono text-xs font-medium text-accent">
+                        <Users className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         {item.heading}
                       </div>
-                      <p className="text-xs leading-relaxed text-ink-muted">{item.text}</p>
+                      <p className="text-sm leading-relaxed text-ink-muted">{item.text}</p>
                     </div>
                   ))}
                 </div>
@@ -80,16 +66,8 @@ export default function FeaturedProjects() {
 
               {project.highlightTags.length > 0 && (
                 <div className="mb-2 flex flex-wrap gap-2">
-                  {project.highlightTags.map((tag, tagIndex) => (
-                    <Reveal
-                      key={tag}
-                      direction="up"
-                      delay={200 + tagIndex * 70}
-                      as="span"
-                      className="inline-flex"
-                    >
-                      <Tag variant="outline">{tag}</Tag>
-                    </Reveal>
+                  {project.highlightTags.map((tag) => (
+                    <Tag key={tag}>{tag}</Tag>
                   ))}
                 </div>
               )}
@@ -114,7 +92,6 @@ export default function FeaturedProjects() {
                       icon={Folder}
                       iconPosition="left"
                       className="ml-auto !px-0"
-                      magnetic={0}
                     >
                       {action.label}
                     </Button>
@@ -131,7 +108,7 @@ export default function FeaturedProjects() {
                   )
                 )}
               </div>
-            </SpotlightCard>
+            </Panel>
           </Reveal>
         ))}
       </div>

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Chakra_Petch, Inter, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
-import AmbientBackground from "@/components/ui/AmbientBackground";
 import ScrollProgress from "@/components/ui/ScrollProgress";
 import Navbar from "@/components/layout/Navbar";
 
@@ -27,13 +26,18 @@ const ragstudioToken =
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  variable: "--font-geist-mono",
+  variable: "--font-jetbrains-mono",
+});
+const chakraPetch = Chakra_Petch({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-chakra-petch",
 });
 
 export const metadata: Metadata = {
-  title: "Mork Sathim — Full-Stack Developer",
+  title: "Mork Sathim — Software Developer",
   description:
-    "Full-Stack Developer specializing in Spring Boot, Next.js, microservices, and native iOS apps.",
+    "Software Developer specializing in Spring Boot, Next.js, microservices, and native iOS apps.",
 };
 
 export default function RootLayout({
@@ -43,14 +47,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <head>
-        {/* Scroll reveals start hidden and are shown by JS. Without JS, show everything. */}
-        <noscript>
-          <style>{`[data-reveal]{opacity:1!important;transform:none!important;filter:none!important}`}</style>
-        </noscript>
-      </head>
-      <body className={`${inter.variable} ${jetbrainsMono.variable} ${inter.className}`}>
-        <AmbientBackground />
+      <body className={`${inter.variable} ${jetbrainsMono.variable} ${chakraPetch.variable} font-sans`}>
         <ScrollProgress />
         <Navbar />
         {children}

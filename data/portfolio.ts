@@ -1,13 +1,13 @@
 export const profile = {
   name: "Mork Sathim",
-  role: "Full-Stack Developer",
+  role: "Software Developer | AI Engineering",
   availability: "Available for new projects",
   description:
-    "Specializing in building robust backend architectures (Spring Boot, Next.js server pipelines, microservices) and clean, high-performance responsive frontend interfaces and native iOS apps.",
+    "Specializing in building robust backend architectures (Spring Boot, Next.js server pipelines, microservices) and clean, high-performance responsive frontend interfaces and native iOS apps. I also build AI features with RAG and local LLMs.",
   stats: [
-    { label: "Years Exp", value: "2+", colorClass: "text-emerald-400" },
-    { label: "Projects Built", value: "2+", colorClass: "text-cyan-400" },
-    { label: "Languages", value: "4", colorClass: "text-violet-300" },
+    { label: "Years Exp", value: "2+" },
+    { label: "Projects Built", value: "2+" },
+    { label: "Languages", value: "4" },
   ],
   coreStackLabel: "Core Stack",
   coreStack: "Next.js + Spring + Swift",
@@ -109,7 +109,7 @@ export const skillGroups: SkillGroup[] = [
   },
   {
     icon: "brain",
-    title: "AI & Tooling",
+    title: "AI Engineering",
     description: "RAG pipelines, local LLMs, and CI workflows.",
     tags: ["RAG", "Ollama Local LLM", "Embeddings Pipelines", "Python Scripting"],
   },
@@ -273,10 +273,10 @@ export const training: TrainingCourse[] = [
 ];
 
 export const languages = [
-  { name: "Khmer", level: "Native", percent: 100 },
-  { name: "Chinese", level: "Fluent / Instructor", percent: 85 },
-  { name: "English", level: "Pre-Intermediate", percent: 40 },
-  { name: "Korean", level: "TOPIK 1B Certified", percent: 30 },
+  { name: "Khmer", level: "Native" },
+  { name: "Chinese", level: "Fluent / Instructor" },
+  { name: "English", level: "Pre-Intermediate" },
+  { name: "Korean", level: "TOPIK 1B Certified" },
 ];
 
 export type ContactMethod = {
@@ -292,7 +292,7 @@ export const contactMethods: ContactMethod[] = [
   {
     icon: "mail",
     label: "Gmail",
-    handle: "sathim.dev@gmail.com",
+    handle: "sathim35@gmail.com",
     description: "Direct & project inquiries, client collaboration",
     actionLabel: "Send an Email",
     href: "mailto:sathim35@gmail.com",
