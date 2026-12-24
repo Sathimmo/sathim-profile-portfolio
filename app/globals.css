@@ -197,9 +197,28 @@
     transition: background-position 0.6s var(--ease-smooth);
   }
 
+  /* ---------------------------------------------------------------
+     Sky: the still picture gives way once a moving sky has drawn.
+     --------------------------------------------------------------- */
+  .still-stars,
+  .still-planet {
+    transition: opacity 0.6s ease;
+  }
+
+  [data-sky] .still-stars,
+  [data-sky="3d"] .still-planet {
+    opacity: 0;
+  }
+
+  .sky-canvas {
+    animation: sky-in 0.6s ease both;
+  }
+
   /* Round scanner frame around the portrait: tick marks + a turning arc. */
   .scanner {
     position: relative;
+    /* The turning ring is a square box: its corners would widen the page. */
+    overflow: clip;
     border-radius: 9999px;
     padding: 18px;
   }
@@ -231,6 +250,12 @@
 
   .no-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+}
+
+@keyframes sky-in {
+  from {
+    opacity: 0;
   }
 }
 

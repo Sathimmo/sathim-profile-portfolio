@@ -25,6 +25,19 @@ instead of React state, so they never re-render. Every effect is disabled under
 All text is rendered visible in the HTML. `Reveal` only hides elements that are
 still below the fold once JavaScript runs, so the page reads fine without it.
 
+## Space background
+
+`components/space/SpaceBackground.tsx` picks one of three skies:
+
+| Visitor | Sky |
+| --- | --- |
+| 768px and wider | `Scene3D`: one React Three Fiber canvas, loaded after the page is idle |
+| Phones | `PhoneSky`: a 2D canvas; the 3D code is never downloaded |
+| Reduced motion, no WebGL, no JavaScript | `StillStars` + `StillPlanet`, rendered on the server |
+
+The 3D camera uses one unit per CSS pixel, so DOM measurements can be used as
+scene positions. Colours, star layers and planet shapes live in `lib/space/sky.ts`.
+
 ## Security
 
 ### Response headers

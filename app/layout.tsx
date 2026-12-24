@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Chakra_Petch, Inter, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
+import SpaceBackground from "@/components/space/SpaceBackground";
+import StillStars from "@/components/space/StillStars";
 import ScrollProgress from "@/components/ui/ScrollProgress";
 import Navbar from "@/components/layout/Navbar";
 
@@ -48,6 +50,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${inter.variable} ${jetbrainsMono.variable} ${chakraPetch.variable} font-sans`}>
+        <SpaceBackground>
+          <StillStars />
+        </SpaceBackground>
         <ScrollProgress />
         <Navbar />
         {children}

@@ -3,12 +3,15 @@ import Image from "next/image";
 import { profile } from "@/data/portfolio";
 import Button from "@/components/ui/Button";
 import Panel from "@/components/ui/Panel";
+import StillPlanet from "@/components/space/StillPlanet";
 
 export default function Hero() {
   return (
     <section id="top" className="mx-auto max-w-6xl px-6 pb-16 pt-28 sm:pt-36">
       <div className="grid gap-12 md:grid-cols-[1.2fr_1fr] md:items-center">
-        <div>
+        <div className="relative">
+          <StillPlanet className="absolute -top-4 left-1/2 -z-10 h-[300px] w-[300px] -translate-x-1/2 md:h-[400px] md:w-[400px] lg:-top-14 lg:h-[540px] lg:w-[540px]" />
+
           <div className="mb-5 inline-flex items-center gap-2 border border-signal/40 bg-canvas px-3 py-1.5 font-mono text-xs font-medium text-signal">
             <span className="h-1.5 w-1.5 rounded-full bg-signal" aria-hidden="true" />
             {profile.availability.toUpperCase()}
