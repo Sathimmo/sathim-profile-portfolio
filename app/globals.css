@@ -107,9 +107,7 @@
   }
 
   .panel-link:hover,
-  .panel-link:focus-visible,
-  .panel-link:focus-within,
-  .panel-link[data-lit] {
+  .panel-link:focus-visible {
     --edge: var(--accent);
   }
 
@@ -249,89 +247,6 @@
 
   [data-scan="open"] .scan-line {
     animation: scan-line 0.45s linear;
-  }
-
-  /* ---------------------------------------------------------------
-     Skills: a star map. Names stay in the normal text colour; only
-     stars and lines change when a constellation lights up.
-     --------------------------------------------------------------- */
-  .constellation {
-    cursor: pointer;
-  }
-
-  .constellation-lines {
-    fill: none;
-    stroke: theme("colors.line.DEFAULT");
-    transition:
-      clip-path 1s var(--ease-smooth) 0.15s,
-      stroke 0.3s ease;
-    clip-path: inset(0);
-  }
-
-  [data-reveal="hidden"] .constellation-lines {
-    clip-path: inset(0 0 100% 0);
-  }
-
-  .skill-star {
-    position: relative;
-    display: flex;
-    align-items: center;
-    height: 44px;
-    padding-left: calc(var(--offset) + 16px);
-    line-height: 1.25;
-  }
-
-  .skill-star::before {
-    content: "";
-    position: absolute;
-    left: calc(var(--offset) - 4px);
-    top: calc(50% - 4px);
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 0 4px theme("colors.surface");
-    transition: box-shadow 0.3s ease;
-  }
-
-  @media (min-width: 1024px) {
-    [data-reveal="hidden"] .constellation-lines {
-      clip-path: inset(0 100% 0 0);
-    }
-
-    .skill-star {
-      position: absolute;
-      left: var(--x);
-      top: var(--y);
-      height: auto;
-      padding: 0;
-      white-space: nowrap;
-      transform: translate(-50%, 12px);
-    }
-
-    .skill-star[data-side="above"] {
-      transform: translate(-50%, calc(-100% - 12px));
-    }
-
-    .skill-star::before {
-      left: calc(50% - 4px);
-      top: -16px;
-    }
-
-    .skill-star[data-side="above"]::before {
-      top: auto;
-      bottom: -16px;
-    }
-  }
-
-  .constellation:is(:hover, :focus-within, [data-lit]) .constellation-lines {
-    stroke: var(--accent);
-  }
-
-  .constellation:is(:hover, :focus-within, [data-lit]) .skill-star::before {
-    box-shadow:
-      0 0 0 3px rgba(52, 211, 153, 0.25),
-      0 0 14px 3px rgba(52, 211, 153, 0.6);
   }
 
   /* ---------------------------------------------------------------
