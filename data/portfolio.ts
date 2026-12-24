@@ -16,24 +16,21 @@ export const profile = {
 
 export type Project = {
   statusLabel: string;
-  statusVariant: "active" | "production";
   group: string;
-  rightTag: string;
+  rightTag?: string;
   title: string;
   description: string;
   role: { heading: string; text: string }[];
   highlightTags: string[];
   mutedTags: string[];
-  actions: { label: string; variant: "primary" | "outline" | "ghost"; href: string }[];
+  actions: { label: string; variant: "primary" | "outline"; href: string }[];
 };
 
 export const projects: Project[] = [
   {
     statusLabel: "Active / Team Project",
-    statusVariant: "active",
     group: "KSHRD Project",
-    rightTag: "Live Sync",
-    title: "RAG Craft",
+    title: "RAG Studio",
     description:
       "Enterprise multimodal Retrieval-Augmented Generation (RAG) platform crafted with a collaborative engineering team. Microservices architecture driven by Spring Boot backends, responsive Next.js frontend web platform, and native mobile clients in Swift (iOS) and Kotlin (Android / AOS).",
     role: [
@@ -48,15 +45,11 @@ export const projects: Project[] = [
     ],
     highlightTags: ["Spring Boot (Microservices)", "Next.js (Frontend)", "Swift (iOS)"],
     mutedTags: ["Kotlin (AOS - Team)", "Python / RAG", "Vector DB", "REST / WebSocket"],
-    actions: [
-      { label: "View Architecture", variant: "primary", href: "#" },
-      { label: "Team Workspace", variant: "outline", href: "#" },
-      { label: "Repo", variant: "ghost", href: "#" },
-    ],
+    // Add { label: "Repo", variant: "outline", href: "https://…" } once the link exists.
+    actions: [],
   },
   {
     statusLabel: "Production",
-    statusVariant: "production",
     group: "KSHRD Project",
     rightTag: "Full-Stack",
     title: "HRD EventHub",
@@ -71,7 +64,6 @@ export const projects: Project[] = [
     highlightTags: ["Next.js", "Spring Boot", "PostgreSQL", "Docker", "Redis"],
     mutedTags: [],
     actions: [
-      { label: "Live Demo", variant: "primary", href: "#" },
       {
         label: "Source Repo",
         variant: "outline",
@@ -119,7 +111,7 @@ export const experience = [
   {
     period: "Present",
     tag: "Team Project",
-    title: "RAG Craft",
+    title: "RAG Studio",
     subtitle: "Core Backend & iOS Engineer",
     description:
       "Engineered Spring Boot microservices backend architecture, Next.js frontend client, and native Swift iOS app in close collaboration with the team's Kotlin AOS engineer.",
@@ -228,7 +220,7 @@ export const training: TrainingCourse[] = [
     name: "Advanced Course",
     period: "Jul 27 - Dec 03, 2026",
     schedule: "Mon-Fri, 7.5 hrs/day, 630 hours",
-    status: "In Progress",
+    status: "Completed",
     tracks: [
       {
         title: "Core Track - AI Engineering: Mastering Local LLM",

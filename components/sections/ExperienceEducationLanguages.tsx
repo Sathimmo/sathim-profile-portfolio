@@ -56,7 +56,7 @@ function EntryMeta({ period, tag }: { period: string; tag: string }) {
   return (
     <div className="mb-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 font-mono text-xs">
       <span className="text-accent">{period}</span>
-      <span className={tag === "In Progress" ? "text-signal" : "text-ink-faint"}>{tag}</span>
+      <span className="text-ink-faint">{tag}</span>
     </div>
   );
 }

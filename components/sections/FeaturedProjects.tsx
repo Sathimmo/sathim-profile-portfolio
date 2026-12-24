@@ -28,12 +28,7 @@ export default function FeaturedProjects() {
                 <div className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-1">
                   <span>{project.statusLabel}</span>
                   <span className="text-ink-faint">{project.group}</span>
-                  <span className="inline-flex items-center gap-1.5">
-                    {project.statusVariant === "active" && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
-                    )}
-                    {project.rightTag}
-                  </span>
+                  {project.rightTag && <span>{project.rightTag}</span>}
                 </div>
               }
             >
@@ -69,7 +64,7 @@ export default function FeaturedProjects() {
               )}
 
               {project.mutedTags.length > 0 && (
-                <div className="mb-5 flex flex-wrap gap-x-4 gap-y-2">
+                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
                   {project.mutedTags.map((tag) => (
                     <Tag key={tag} variant="muted">
                       {tag}
@@ -78,32 +73,20 @@ export default function FeaturedProjects() {
                 </div>
               )}
 
-              <div className="mt-auto flex flex-wrap items-center gap-3 pt-2">
-                {project.actions.map((action) =>
-                  action.variant === "ghost" ? (
-                    <Button
-                      key={action.label}
-                      href={action.href}
-                      variant="ghost"
-                      icon={Folder}
-                      iconPosition="left"
-                      className="ml-auto !px-0"
-                    >
-                      {action.label}
-                    </Button>
-                  ) : (
+              {project.actions.length > 0 && (
+                <div className="mt-auto flex flex-wrap items-center gap-3 pt-2">
+                  {project.actions.map((action) => (
                     <Button
                       key={action.label}
                       href={action.href}
                       variant={action.variant}
-                      icon={action.variant === "primary" ? ArrowUpRight : Users}
-                      iconPosition={action.variant === "primary" ? "right" : "left"}
+                      icon={ArrowUpRight}
                     >
                       {action.label}
                     </Button>
-                  )
-                )}
-              </div>
+                  ))}
+                </div>
+              )}
             </Panel>
           </ScanReveal>
         ))}

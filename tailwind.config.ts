@@ -20,7 +20,7 @@ const config: Config = {
           DEFAULT: "#34d399",
           muted: "#6ee7b7",
         },
-        /** Amber is reserved: engine flame, "In Progress" and availability. */
+        /** Amber is reserved: engine flames and availability. */
         signal: "#ffb454",
         ink: {
           DEFAULT: "#f3f5f7",

@@ -2,8 +2,8 @@ import { LucideIcon } from "lucide-react";
 
 type ButtonProps = {
   children: React.ReactNode;
-  href?: string;
-  variant?: "primary" | "outline" | "ghost";
+  href: string;
+  variant?: "primary" | "outline";
   icon?: LucideIcon;
   iconPosition?: "left" | "right";
   className?: string;
@@ -12,12 +12,11 @@ type ButtonProps = {
 const variants = {
   primary: "btn-primary",
   outline: "btn-outline",
-  ghost: "text-ink-muted hover:text-accent",
 };
 
 export default function Button({
   children,
-  href = "#",
+  href,
   variant = "primary",
   icon: Icon,
   iconPosition = "right",

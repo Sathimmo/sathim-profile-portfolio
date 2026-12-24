@@ -6,8 +6,8 @@
 export const COLORS = {
   canvas: "#05070b",
   /** Dim enough that body text stays above WCAG AA where it crosses a line. */
-  planet: "#17483a",
-  rim: "#194d3e",
+  planet: "#0f2c24",
+  rim: "#153a2f",
   moon: "#194d3e",
   star: "#cfe9df",
   streak: "#a7f3d0",
