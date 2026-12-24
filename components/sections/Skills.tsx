@@ -2,6 +2,7 @@ import { Server, Monitor, Smartphone, BrainCircuit, Sparkles } from "lucide-reac
 import { skillGroups, SkillGroup } from "@/data/portfolio";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
+import ScanPass from "@/components/ui/ScanPass";
 import Panel from "@/components/ui/Panel";
 
 const icons: Record<SkillGroup["icon"], typeof Server> = {
@@ -13,7 +14,7 @@ const icons: Record<SkillGroup["icon"], typeof Server> = {
 
 export default function Skills() {
   return (
-    <section id="skills" className="mx-auto max-w-6xl px-6 py-16">
+    <section id="skills" className="deck py-16">
       <SectionHeading
         icon={Sparkles}
         eyebrow="Capabilities"
@@ -25,8 +26,9 @@ export default function Skills() {
         {skillGroups.map((group, index) => {
           const Icon = icons[group.icon];
           return (
-            <Reveal key={group.title} delay={index * 50} className="h-full">
+            <Reveal key={group.title} delay={index * 50} className="relative h-full">
               <Panel
+                data-card=""
                 className="h-full"
                 headerAs="h3"
                 header={
@@ -48,6 +50,7 @@ export default function Skills() {
                   ))}
                 </ul>
               </Panel>
+              <ScanPass delay={index * 260} />
             </Reveal>
           );
         })}

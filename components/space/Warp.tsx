@@ -3,7 +3,7 @@
 import { useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Color, type LineSegments, type ShaderMaterial } from "three";
-import type { Flight } from "@/lib/space/flight";
+import type { Stage } from "@/lib/space/stage";
 import { COLORS, STAR_LAYERS, starCount, starPositions } from "@/lib/space/sky";
 
 // Each star is a line whose far end moves away from the middle of the screen.
@@ -28,7 +28,7 @@ const fragmentShader = /* glsl */ `
 `;
 
 /** Light speed lines, visible only during the opening. */
-export default function Warp({ flight }: { flight: Flight }) {
+export default function Warp({ stage }: { stage: Stage }) {
   const lines = useRef<LineSegments>(null);
   const { width, height } = useThree((state) => state.size);
   const count = starCount(STAR_LAYERS[1], width, height, 2);
@@ -45,7 +45,7 @@ export default function Warp({ flight }: { flight: Flight }) {
 
   useFrame(() => {
     if (!lines.current) return;
-    const { warp } = flight.view;
+    const { warp } = stage.view;
     lines.current.visible = warp > 0;
     (lines.current.material as ShaderMaterial).uniforms.uWarp.value = warp;
   });

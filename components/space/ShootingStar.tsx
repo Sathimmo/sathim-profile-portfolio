@@ -3,8 +3,13 @@
 import { useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Color, type Mesh, type ShaderMaterial } from "three";
+import { CAMERA_DISTANCE } from "@/lib/space/crew";
 import { COLORS } from "@/lib/space/sky";
 import { createShootingStar } from "@/lib/space/shootingStar";
+
+/** Far behind everything, enlarged so that it looks the same size. */
+const DEPTH = 1400;
+const FAR = (CAMERA_DISTANCE + DEPTH) / CAMERA_DISTANCE;
 
 const vertexShader = /* glsl */ `
   varying vec2 vUv;
@@ -41,9 +46,9 @@ export default function ShootingStar() {
     if (!streak) return;
     const centreX = streak.x - (streak.dx * streak.length) / 2;
     const centreY = streak.y - (streak.dy * streak.length) / 2;
-    node.position.set(centreX - size.width / 2, size.height / 2 - centreY, -900);
+    node.position.set((centreX - size.width / 2) * FAR, (size.height / 2 - centreY) * FAR, -DEPTH);
     node.rotation.z = Math.atan2(-streak.dy, streak.dx);
-    node.scale.set(Math.max(streak.length, 1), 3, 1);
+    node.scale.set(Math.max(streak.length, 1) * FAR, 3 * FAR, 1);
     (node.material as ShaderMaterial).uniforms.uOpacity.value = streak.opacity;
   });
 

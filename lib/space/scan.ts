@@ -19,7 +19,7 @@ export function scanPoint(shipX: number) {
   const rect = active.element.getBoundingClientRect();
   return {
     x: shipX > rect.right ? rect.right : rect.left,
-    y: rect.top + rect.height * progress,
+    y: rect.top + 30 + (rect.height - 60) * progress,
     strength: Math.sin(progress * Math.PI),
   };
 }

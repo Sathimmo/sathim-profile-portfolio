@@ -72,6 +72,7 @@ function CareerPanel({
 }) {
   return (
     <Panel
+      data-card=""
       className="h-full"
       headerAs="h3"
       header={<PanelTitle icon={icon} title={title} />}
@@ -95,7 +96,7 @@ export default function ExperienceEducationLanguages() {
     <section
       id="experience"
       aria-label="Experience"
-      className="mx-auto max-w-6xl px-6 py-16"
+      className="deck py-16"
     >
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         <Reveal className="h-full">
@@ -107,7 +108,7 @@ export default function ExperienceEducationLanguages() {
         </Reveal>
 
         <Reveal delay={120} className="md:col-span-2 lg:col-span-1">
-          <Panel headerAs="h3" header={<PanelTitle icon={LanguagesIcon} title="Languages" />}>
+          <Panel data-card="" headerAs="h3" header={<PanelTitle icon={LanguagesIcon} title="Languages" />}>
             <dl className="grid gap-x-8 md:grid-cols-2 lg:grid-cols-1">
               {languages.map((lang) => (
                 <div
@@ -124,7 +125,7 @@ export default function ExperienceEducationLanguages() {
       </div>
 
       <Reveal className="mt-6">
-        <Panel headerAs="h3" header={<PanelTitle icon={School} title="HRD Center Trainee" />}>
+        <Panel data-card="" headerAs="h3" header={<PanelTitle icon={School} title="HRD Center Trainee" />}>
           <ol className="grid gap-8 lg:grid-cols-2">
             {training.map((course, index) => (
               <TimelineEntry key={course.name} index={index + 1}>

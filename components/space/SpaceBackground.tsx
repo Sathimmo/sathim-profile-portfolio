@@ -2,10 +2,8 @@
 
 import { Component, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import dynamic from "next/dynamic";
-import { endOpening } from "@/lib/space/opening";
 
 const Scene3D = dynamic(() => import("./Scene3D"), { ssr: false });
-const PhoneSky = dynamic(() => import("./PhoneSky"), { ssr: false });
 
 type Mode = "still" | "phone" | "3d";
 
@@ -38,6 +36,9 @@ function hasFastWebGL() {
   }
 }
 
+/** Pictures of the ship and the robot take the place of the 3D models. */
+const showPictures = () => document.documentElement.setAttribute("data-still", "");
+
 /** Any failure in the moving sky leaves the still picture in place. */
 class StillOnError extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -47,7 +48,7 @@ class StillOnError extends Component<{ children: ReactNode }, { failed: boolean 
   }
 
   componentDidCatch() {
-    endOpening();
+    showPictures();
   }
 
   render() {
@@ -61,31 +62,42 @@ export default function SpaceBackground({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [webgl, setWebgl] = useState(true);
 
-  // Wait until the page has loaded and is idle: text always comes first.
+  // Text always comes first: wait until the page has loaded and is idle. Phones
+  // also wait for the first touch (or a few quiet seconds), because their ship
+  // and robot are further down the page.
   useEffect(() => {
-    let cancel = () => {};
-    const start = () => {
-      const begin = () => {
-        const fast = hasFastWebGL();
-        const mode = getMode();
-        // The still picture stays, so its parked ship has to show.
-        if (mode === "still" || (mode === "3d" && !fast)) endOpening();
-        setWebgl(fast);
-        setReady(true);
-      };
+    const cancels: (() => void)[] = [];
+    const begin = () => {
+      cancels.splice(0).forEach((cancel) => cancel());
+      const fast = hasFastWebGL();
+      if (!fast) showPictures();
+      setWebgl(fast);
+      setReady(true);
+    };
+    const whenIdle = () => {
       if ("requestIdleCallback" in window) {
         const id = window.requestIdleCallback(begin, { timeout: 1500 });
-        cancel = () => window.cancelIdleCallback(id);
+        cancels.push(() => window.cancelIdleCallback(id));
       } else {
         const id = setTimeout(begin, 200);
-        cancel = () => clearTimeout(id);
+        cancels.push(() => clearTimeout(id));
       }
+    };
+    const start = () => {
+      if (getMode() !== "phone" || window.scrollY > 0) return whenIdle();
+      const events = ["touchstart", "scroll", "keydown", "pointerdown"] as const;
+      events.forEach((name) => window.addEventListener(name, begin, { passive: true }));
+      const id = setTimeout(whenIdle, 5000);
+      cancels.push(() => {
+        clearTimeout(id);
+        events.forEach((name) => window.removeEventListener(name, begin));
+      });
     };
     if (document.readyState === "complete") start();
     else window.addEventListener("load", start, { once: true });
     return () => {
       window.removeEventListener("load", start);
-      cancel();
+      cancels.forEach((cancel) => cancel());
     };
   }, []);
 
@@ -97,8 +109,15 @@ export default function SpaceBackground({ children }: { children: ReactNode }) {
       {children}
       {ready && (
         <StillOnError key={mode}>
-          {mode === "3d" && webgl && <Scene3D onLost={() => setWebgl(false)} />}
-          {mode === "phone" && <PhoneSky />}
+          {mode !== "still" && webgl && (
+            <Scene3D
+              phone={mode === "phone"}
+              onLost={() => {
+                showPictures();
+                setWebgl(false);
+              }}
+            />
+          )}
         </StillOnError>
       )}
     </div>

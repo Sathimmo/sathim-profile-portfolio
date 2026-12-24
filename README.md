@@ -27,35 +27,36 @@ still below the fold once JavaScript runs, so the page reads fine without it.
 
 ## Space background
 
-`components/space/SpaceBackground.tsx` picks one of three skies:
+`components/space/SpaceBackground.tsx` loads one React Three Fiber canvas
+(`Scene3D.tsx`) behind the page, after the text: when the page is idle, or on
+phones at the first touch or scroll. Everything 3D is made in code; there are no
+model or texture files.
 
-| Visitor | Sky |
+| File | Job |
 | --- | --- |
-| 768px and wider | `Scene3D`: one React Three Fiber canvas, loaded after the page is idle |
-| Phones | `PhoneSky`: a 2D canvas; the 3D code is never downloaded |
-| Reduced motion, no WebGL, no JavaScript | `StillStars` + `StillPlanet`, rendered on the server |
+| `lib/space/models/ship.ts`, `robot.ts` | the two models, with moving parts driven by a pose |
+| `lib/space/models/shapes.ts`, `surface.ts`, `flame.ts` | geometry helpers, hull textures, engine fire |
+| `lib/space/studio.ts`, `glow.ts` | lights and reflections; bloom for glowing parts only |
+| `lib/space/stage.ts` | the director: where both are and what they do |
+| `lib/space/crew.ts` | puts the models where the stage wants them |
 
-`lib/space/flight.ts` flies the ship for both skies: it measures the page, plans
-a route through the empty margins, and follows the scroll position with GSAP
-ScrollTrigger. The route starts at `[data-ship]` and ends at `[data-landing]`.
-It also plays the opening (first visit only, remembered in `localStorage`) and
-the menu flights. To see the opening again, run
-`localStorage.removeItem("opening-played")` in the console and reload.
+The camera keeps one unit equal to one CSS pixel, so the stage works in viewport
+pixels and reads the page through attributes:
 
-While it flies, the ship also drives the page through attributes, and
-`app/globals.css` does the rest:
-
-| Attribute | Set on | Effect |
+| Attribute | Set on | Meaning |
 | --- | --- | --- |
-| `data-lit` | each `[data-waypoint]` | planet lights up once the ship has passed |
-| `data-landed` | `<html>` | landing lights, then the radio signal |
-| `data-scan` | project cards (`ScanReveal.tsx`) | light line opens the card; the ship aims its beam |
+| `data-dock="ship"`, `"robot"`, `"robot-end"` | empty boxes in the hero and Contact | where they stop, and how big they are |
+| `data-landing` | box below Contact | the landing platform |
+| `data-card` | every card | the robot can point at it (`data-card="mail"` comes first, then it waves) |
+| `data-waypoint` | timeline entries | lights up (`data-lit`) when the ship arrives |
 
-Without a flight (reduced motion, no WebGL, no JavaScript) everything is lit,
-open and still.
+It sets `data-pointed` on the card the robot points at and `data-landed` on
+`<html>`; `app/globals.css` does the rest. The `.deck` class keeps the lanes
+beside the content empty: both lanes from 1200px, only the robot's from 768px,
+and none on phones, where both appear only in the hero and at Contact.
 
-The 3D camera uses one unit per CSS pixel, so DOM measurements can be used as
-scene positions. Colours, star layers and planet shapes live in `lib/space/sky.ts`.
+With reduced motion, no WebGL or no JavaScript, `public/images/ship.webp` and
+`robot.webp` (pictures of the same models) take their places.
 
 ## Security
 
@@ -110,7 +111,7 @@ Refresh and HMR.
 
 `dangerouslyAllowSVG` is explicitly **off**. SVGs can carry script, and the
 Next.js image optimizer has had RCE advisories involving SVG handling. The site
-ships a single local JPEG, so there is no reason to enable it.
+ships one JPEG and two WebP files of its own, so there is no reason to enable it.
 
 `remotePatterns` is empty, so the optimizer will not fetch arbitrary remote
 hosts — this closes the SSRF and DoS surface on the image endpoint. Optimizer

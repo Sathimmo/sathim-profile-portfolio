@@ -8,7 +8,7 @@ import Panel from "@/components/ui/Panel";
 
 export default function FeaturedProjects() {
   return (
-    <section id="projects" className="mx-auto max-w-6xl px-6 py-16">
+    <section id="projects" className="deck py-16">
       <SectionHeading
         icon={Layers}
         eyebrow="Portfolio Highlights"
@@ -21,6 +21,7 @@ export default function FeaturedProjects() {
           <ScanReveal key={project.title} className="h-full">
             <Panel
               as="article"
+              data-card=""
               tilt={4}
               className="h-full"
               bodyClassName="flex flex-col p-5 sm:p-6"
@@ -74,7 +75,7 @@ export default function FeaturedProjects() {
               )}
 
               {project.actions.length > 0 && (
-                <div className="mt-auto flex flex-wrap items-center gap-3 pt-2">
+                <div className="mt-auto flex flex-wrap items-center gap-3 pt-5">
                   {project.actions.map((action) => (
                     <Button
                       key={action.label}

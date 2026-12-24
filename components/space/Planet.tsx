@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import type { Group } from "three";
+import { CAMERA_DISTANCE } from "@/lib/space/crew";
 import {
   COLORS,
   MOON_RADIUS,
@@ -18,6 +19,9 @@ import {
 const SCROLL_SPEED = 0.8;
 const SPIN = 0.05;
 const MOON_SPEED = 0.13;
+/** Behind the ship and the robot, enlarged so that it looks the same size. */
+const DEPTH = 700;
+const FAR = (CAMERA_DISTANCE + DEPTH) / CAMERA_DISTANCE;
 
 function toSegments(lines: Vec3[][]) {
   const values: number[] = [];
@@ -33,7 +37,7 @@ function Lines({ points, color }: { points: Float32Array; color: string }) {
       <bufferGeometry>
         <bufferAttribute attach="attributes-position" args={[points, 3]} />
       </bufferGeometry>
-      <lineBasicMaterial color={color} />
+      <lineBasicMaterial color={color} toneMapped={false} />
     </lineSegments>
   );
 }
@@ -43,7 +47,7 @@ function Core() {
   return (
     <mesh>
       <sphereGeometry args={[0.99, 48, 32]} />
-      <meshBasicMaterial color={COLORS.canvas} />
+      <meshBasicMaterial color={COLORS.canvas} toneMapped={false} />
     </mesh>
   );
 }
@@ -94,15 +98,18 @@ export default function Planet() {
     if (!root.current.visible) return;
 
     time.current += Math.min(delta, 0.05);
-    root.current.position.set(x - size.width / 2, size.height / 2 - top, 0);
-    root.current.scale.setScalar(radius);
+    root.current.position.set((x - size.width / 2) * FAR, (size.height / 2 - top) * FAR, -DEPTH);
+    root.current.scale.setScalar(radius * FAR);
     spin.current.rotation.y = time.current * SPIN;
     moon.current.position.set(...orbitPoint(MOON_START + time.current * MOON_SPEED));
   });
 
   return (
     <group ref={root} visible={false}>
-      <Lines points={shapes.rim} color={COLORS.rim} />
+      {/* Seen from nearby, a ball shows a little more than its radius. */}
+      <group scale={1.022}>
+        <Lines points={shapes.rim} color={COLORS.rim} />
+      </group>
       <group rotation={[PLANET_TILT.x, 0, PLANET_TILT.z]}>
         <Core />
         <group ref={spin}>

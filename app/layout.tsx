@@ -4,7 +4,6 @@ import Script from "next/script";
 import "./globals.css";
 import SpaceBackground from "@/components/space/SpaceBackground";
 import StillStars from "@/components/space/StillStars";
-import { openingScript } from "@/lib/space/opening";
 import ScrollProgress from "@/components/ui/ScrollProgress";
 import Navbar from "@/components/layout/Navbar";
 
@@ -49,10 +48,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    // The script below adds data-opening to <html> before React starts.
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en">
       <body className={`${inter.variable} ${jetbrainsMono.variable} ${chakraPetch.variable} font-sans`}>
-        <script dangerouslySetInnerHTML={{ __html: openingScript }} />
+        <noscript>
+          <style>{".still-model { visibility: visible }"}</style>
+        </noscript>
         <SpaceBackground>
           <StillStars />
         </SpaceBackground>

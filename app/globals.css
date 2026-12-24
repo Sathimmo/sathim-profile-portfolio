@@ -72,7 +72,9 @@
     position: relative;
     isolation: isolate;
     transform: perspective(1200px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-    transition: transform 0.4s var(--ease-smooth);
+    transition:
+      transform 0.4s var(--ease-smooth),
+      filter 0.35s ease;
   }
 
   .panel-sm {
@@ -206,16 +208,91 @@
      Sky: the still picture gives way once a moving sky has drawn.
      --------------------------------------------------------------- */
   .still-stars,
-  .still-planet,
-  .still-ship {
+  .still-planet {
     transition: opacity 0.6s ease;
   }
 
   [data-sky] .still-stars,
-  [data-sky] .still-ship,
-  [data-opening] .still-ship,
-  [data-sky="3d"] .still-planet {
+  [data-sky] .still-planet {
     opacity: 0;
+  }
+
+  /* ---------------------------------------------------------------
+     Page column. It leaves empty lanes beside the content: the ship
+     flies on the left, the robot on the right. Between 768px and
+     1200px there is only room for the robot; phones have no lanes.
+     --------------------------------------------------------------- */
+  .deck {
+    margin-inline: auto;
+    max-width: 72rem;
+    padding-inline: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .deck {
+      padding-right: 7rem;
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .deck {
+      max-width: min(72rem, calc(100vw - 304px + 3rem));
+      padding-right: 1.5rem;
+    }
+  }
+
+  /* Empty places in the hero where the ship and the robot stop. */
+  .dock-ship {
+    margin-top: 1.75rem;
+    max-width: 350px;
+    height: clamp(130px, calc(100svh - 600px), 190px);
+  }
+
+  .dock-robot {
+    height: clamp(190px, calc(64svh - 250px), 310px);
+  }
+
+  /* ---------------------------------------------------------------
+     Pictures of the ship and the robot, for visitors who get no
+     moving 3D: reduced motion, no WebGL or no JavaScript.
+     --------------------------------------------------------------- */
+  .still-model {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+    background: center / contain no-repeat;
+  }
+
+  .still-ship {
+    background-image: url("/images/ship.webp");
+  }
+
+  .still-robot {
+    background-image: url("/images/robot.webp");
+  }
+
+  [data-still] .still-model {
+    visibility: visible;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .still-model {
+      visibility: visible;
+    }
+  }
+
+  .on-robot {
+    cursor: pointer;
+  }
+
+  /* The card the robot points at. */
+  .panel {
+    filter: drop-shadow(0 0 0 rgba(52, 211, 153, 0));
+  }
+
+  [data-pointed] {
+    --edge: var(--accent);
+    filter: drop-shadow(0 0 9px rgba(52, 211, 153, 0.42));
   }
 
   .sky-canvas {
@@ -249,6 +326,11 @@
     animation: scan-line 0.45s linear;
   }
 
+  /* Skill cards stay open; the light only passes over them. */
+  .scan-line[data-pass] {
+    animation: scan-line 0.45s linear;
+  }
+
   /* ---------------------------------------------------------------
      Flight path: planets are lit unless a ship is on its way.
      --------------------------------------------------------------- */
@@ -278,31 +360,9 @@
   }
 
   /* ---------------------------------------------------------------
-     Landing: lights come on one after another, then a radio signal
-     leaves the e-mail panel three times.
+     Landing: once the ship is down, a radio signal leaves the e-mail
+     panel three times.
      --------------------------------------------------------------- */
-  .pad-line {
-    stroke: var(--line);
-    transition: stroke 0.5s ease;
-  }
-
-  .pad-light {
-    fill: theme("colors.accent.muted");
-    filter: drop-shadow(0 0 5px var(--accent));
-    transition:
-      fill 0.25s ease calc(var(--i) * 70ms),
-      filter 0.25s ease calc(var(--i) * 70ms);
-  }
-
-  [data-sky]:not([data-landed]) .pad-light {
-    fill: var(--line);
-    filter: none;
-  }
-
-  [data-landed] .pad-line {
-    stroke: #2b8566;
-  }
-
   .radio-signal {
     position: absolute;
     left: 50%;

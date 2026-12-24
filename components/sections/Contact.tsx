@@ -3,7 +3,6 @@ import { contactMethods, ContactMethod } from "@/data/portfolio";
 import { GithubIcon, LinkedinIcon, FacebookIcon } from "@/components/ui/BrandIcons";
 import Reveal from "@/components/ui/Reveal";
 import Panel from "@/components/ui/Panel";
-import LandingPad from "@/components/space/LandingPad";
 
 const icons: Record<ContactMethod["icon"], React.ComponentType<{ className?: string }>> = {
   mail: Mail,
@@ -23,7 +22,7 @@ const CARD_WIDTH =
 
 export default function Contact() {
   return (
-    <section id="contact" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+    <section id="contact" className="deck pt-16">
       <Reveal>
         <Panel
           header={
@@ -60,6 +59,7 @@ export default function Contact() {
                   )}
                   <Panel
                     as="a"
+                    data-card={method.icon}
                     size="sm"
                     href={method.href}
                     target="_blank"
@@ -97,7 +97,15 @@ export default function Contact() {
         </Panel>
       </Reveal>
 
-      <LandingPad />
+      {/* The ship lands on the left; on phones the robot says goodbye beside it. */}
+      <div className="mt-4 flex h-44 items-stretch justify-between sm:h-64" aria-hidden="true">
+        <div data-landing="" className="relative w-[56%] max-w-[380px]">
+          <div className="still-model still-ship" />
+        </div>
+        <div data-dock="robot-end" className="relative w-[40%] md:hidden">
+          <div className="still-model still-robot" />
+        </div>
+      </div>
     </section>
   );
 }
