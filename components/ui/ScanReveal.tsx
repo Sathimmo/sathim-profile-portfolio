@@ -35,7 +35,9 @@ export default function ScanReveal({
       },
       { rootMargin: "0px 0px -12% 0px" }
     );
-    observer.observe(node);
+    // Watch the wrapper: a closed card is clipped to its header, so after a jump
+    // past the header the browser would report the card itself as out of view.
+    observer.observe(node.parentElement ?? node);
 
     return () => {
       observer.disconnect();
@@ -44,9 +46,11 @@ export default function ScanReveal({
   }, [reducedMotion]);
 
   return (
-    <div ref={ref} data-scan="" className={`relative ${className}`}>
-      {children}
-      <span className="scan-line" aria-hidden="true" />
+    <div className={className}>
+      <div ref={ref} data-scan="" className="relative h-full">
+        {children}
+        <span className="scan-line" aria-hidden="true" />
+      </div>
     </div>
   );
 }
