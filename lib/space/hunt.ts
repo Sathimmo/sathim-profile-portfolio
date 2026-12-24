@@ -1,6 +1,6 @@
 import { clamp, lerp, ramp } from "./motion";
 
-/** Pixels scrolled down between two meteors. */
+/** Pixels scrolled between two meteors. */
 const EVERY = 320;
 /** Seconds after a meteor appears. */
 const SHOTS = [0.95, 1.09, 1.23];
@@ -10,8 +10,12 @@ const LEAVE_SECONDS = 0.3;
 
 type Situation = {
   time: number;
-  /** Pixels scrolled down since the last frame; 0 when scrolling up. */
-  down: number;
+  /** 1 while the visitor scrolls down, -1 while scrolling up. */
+  way: 1 | -1;
+  /** Pixels scrolled that way since the last frame. */
+  scrolled: number;
+  /** The nose points at the meteor. */
+  aimed: boolean;
   /** The ship is in its lane and has nothing more important to do. */
   free: boolean;
   laneX: number;
@@ -20,8 +24,8 @@ type Situation = {
 };
 
 /**
- * Meteors that rise into the ship's lane while the visitor scrolls down. Each
- * one is shot three times and breaks apart. Once started it runs on time, not
+ * Meteors that fly into the ship's lane ahead of it: from below while the
+ * visitor scrolls down, from above while scrolling up. Each one is shot three times and breaks apart. Once started it runs on time, not
  * on scrolling, so it always finishes. Positions are viewport pixels.
  */
 export function createHunt() {
@@ -31,6 +35,8 @@ export function createHunt() {
       x: number;
       y: number;
       radius: number;
+      /** 1 when it came from below, -1 from above. */
+      way: 1 | -1;
       age: number;
       /** Seconds since it broke, or -1. */
       burst: number;
@@ -38,26 +44,32 @@ export function createHunt() {
     bolts: [] as { x: number; y: number; angle: number }[],
   };
   let travelled = EVERY * 0.6;
+  let lastWay: 1 | -1 = 1;
   let count = 0;
   let born = 0;
   let side = 1;
   let leaving = -1;
   let shots: { x: number; y: number; at: number }[] = [];
 
-  function update({ time, down, free, laneX, height, nose }: Situation) {
+  function update({ time, way, scrolled, aimed, free, laneX, height, nose }: Situation) {
     view.bolts.length = 0;
     if (!view.meteor) {
-      if (free) travelled += down;
+      // After turning round, the ship needs a moment before the next one.
+      if (way !== lastWay) travelled = Math.min(travelled, EVERY * 0.4);
+      lastWay = way;
+      if (free) travelled += scrolled;
       if (!free || travelled < EVERY) return;
       travelled = 0;
       born = time;
       leaving = -1;
       shots = [];
       side = count % 2 ? -1 : 1;
-      view.meteor = { id: count++, x: laneX, y: height + 60, radius: 0, age: 0, burst: -1 };
+      view.meteor = { id: count++, x: laneX, y: -100, radius: 0, way, age: 0, burst: -1 };
     }
 
     const { meteor } = view;
+    // Hold fire until the nose is on target.
+    if (meteor.burst < 0 && shots.length === 0 && !aimed) born = Math.max(born, time - SHOTS[0]);
     const age = time - born;
     meteor.age = age;
     if (meteor.burst >= 0) {
@@ -77,10 +89,11 @@ export function createHunt() {
     const arrive = ramp(age, 0, 1.15);
     const size = clamp(laneX * 0.31, 18, 26);
     meteor.x = laneX + side * lerp(laneX * 0.5, laneX * 0.2, arrive);
-    meteor.y = lerp(height + size * 2, height * 0.83, arrive) - age * 5;
+    const depth = lerp(height + size * 2, height * 0.83, arrive) - age * 5;
+    meteor.y = meteor.way > 0 ? depth : height - depth;
     // Every hit pushes it a little.
     const hit = shots.findLast((shot) => time - shot.at >= BOLT_SECONDS);
-    if (hit) meteor.y += Math.sin(clamp((time - hit.at - BOLT_SECONDS) / 0.14, 0, 1) * Math.PI) * 5;
+    if (hit) meteor.y += Math.sin(clamp((time - hit.at - BOLT_SECONDS) / 0.14, 0, 1) * Math.PI) * 5 * meteor.way;
     meteor.radius = size * left;
     if (leaving >= 0) return;
 
@@ -92,7 +105,7 @@ export function createHunt() {
       if (along >= 1) continue;
       view.bolts.push({
         x: lerp(shot.x, meteor.x, along),
-        y: lerp(shot.y, meteor.y - size * 0.5, along),
+        y: lerp(shot.y, meteor.y - size * 0.5 * meteor.way, along),
         angle: Math.atan2(meteor.x - shot.x, meteor.y - shot.y),
       });
     }

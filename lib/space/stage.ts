@@ -183,7 +183,7 @@ export function createStage() {
   // --- What is going on -------------------------------------------------
   let time = 0;
   let scroll = 0;
-  let direction = 1;
+  let direction: 1 | -1 = 1;
   let quickSince = 0;
   let lastInput = 0;
   let boostUntil = -1;
@@ -340,8 +340,8 @@ export function createStage() {
       const stop = next ?? last;
       if (stop) goal = clamp(stop.y - scroll, height * 0.2, height * 0.8);
     }
-    // Leave room below the nose to shoot.
-    if (hunt.target) goal = height * 0.42;
+    // Leave room in front of the nose to shoot.
+    if (hunt.target) goal = height * (hunt.target.way > 0 ? 0.42 : 0.6);
     laneY.step(goal, boosted ? 0.2 : 0.45, delta);
 
     const place = shipPlace();
@@ -366,8 +366,10 @@ export function createStage() {
     }
 
     const prey = hunt.target;
+    let preyCourse = heading.value;
     if (prey && cruising > 0) {
-      const aim = Math.atan2(prey.x - ship.x, Math.max(prey.y - ship.y, 60));
+      const aim = Math.atan2(prey.x - ship.x, Math.max((prey.y - ship.y) * prey.way, 60) * prey.way);
+      preyCourse = aim;
       nose += shortestTurn(nose, aim) * cruising;
       pitch = lerp(pitch, 0.95, cruising);
       bank *= 0.3;
@@ -497,7 +499,9 @@ export function createStage() {
     });
     hunt.update({
       time,
-      down: Math.max(scrollSpeed.value, 0) * delta,
+      way: direction,
+      scrolled: Math.max(scrollSpeed.value * direction, 0) * delta,
+      aimed: Math.abs(shortestTurn(heading.value, preyCourse)) < 0.16,
       free: shipLane && cruising > 0.9 && !boosted && !nearPad && opening === null,
       laneX: laneLeft.x,
       height,
@@ -857,9 +861,9 @@ export function createStage() {
     scrollSpeed.step(speed, 0.14, delta);
     if (Math.abs(scrollSpeed.value) > 20) lastInput = time;
     // Turn round only when the visitor really scrolls the other way.
-    if (scrollSpeed.value * direction < -220) {
+    if (scrollSpeed.value * direction < -120) {
       quickSince += delta;
-      if (quickSince > 0.12) direction = Math.sign(scrollSpeed.value);
+      if (quickSince > 0.12) direction = scrollSpeed.value > 0 ? 1 : -1;
     } else quickSince = 0;
     if (opening !== null && scroll > 30) endOpening();
 

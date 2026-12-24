@@ -187,6 +187,8 @@ export function createMeteor() {
           mesh.visible = i === meteor.id % whole.length;
           mesh.rotation.set(meteor.age * 1.1 + meteor.id, meteor.age * 0.7, meteor.id);
         });
+        // The tail is behind it: below when it rises, above when it falls.
+        tail.group.rotation.z = meteor.way > 0 ? 0 : Math.PI;
         tail.update(time, 3.4, 0.4, meteor.radius * 0.2 * dpr);
         const t = Math.max(meteor.burst, 0);
         // Thrown out quickly, then slowed down.

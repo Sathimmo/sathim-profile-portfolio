@@ -38,7 +38,7 @@ model or texture files.
 | `lib/space/models/shapes.ts`, `surface.ts`, `flame.ts` | geometry helpers, hull textures, engine fire |
 | `lib/space/studio.ts`, `glow.ts` | lights and reflections; bloom for glowing parts only |
 | `lib/space/stage.ts` | the director: where both are and what they do |
-| `lib/space/hunt.ts`, `models/meteor.ts` | meteors the ship shoots while the visitor scrolls down (1200px and wider) |
+| `lib/space/hunt.ts`, `models/meteor.ts` | meteors the ship shoots while the visitor scrolls, down or up (1200px and wider) |
 | `lib/space/crew.ts` | puts the models where the stage wants them |
 
 The camera keeps one unit equal to one CSS pixel, so the stage works in viewport
