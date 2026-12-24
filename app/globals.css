@@ -83,7 +83,6 @@
   .panel::after {
     content: "";
     position: absolute;
-    z-index: -1;
     clip-path: polygon(
       var(--cut) 0,
       100% 0,
@@ -95,18 +94,22 @@
   }
 
   .panel::before {
+    z-index: -3;
     inset: 0;
     background: var(--edge);
     transition: background-color 0.3s ease;
   }
 
   .panel::after {
+    z-index: -2;
     inset: 1px;
     background: theme("colors.surface");
   }
 
   .panel-link:hover,
-  .panel-link:focus-visible {
+  .panel-link:focus-visible,
+  .panel-link:focus-within,
+  .panel-link[data-lit] {
     --edge: var(--accent);
   }
 
@@ -221,6 +224,201 @@
     animation: sky-in 0.6s ease both;
   }
 
+  /* ---------------------------------------------------------------
+     Project cards: a light line crosses once and opens the file.
+     The 0.45s must match SCAN_MS in lib/space/scan.ts.
+     --------------------------------------------------------------- */
+  [data-scan="closed"] {
+    clip-path: inset(0 0 calc(100% - 2.6rem) 0);
+  }
+
+  [data-scan="open"] {
+    animation: file-open 0.45s linear;
+  }
+
+  .scan-line {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 2px;
+    background: var(--accent);
+    box-shadow: 0 0 14px 2px rgba(52, 211, 153, 0.5);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  [data-scan="open"] .scan-line {
+    animation: scan-line 0.45s linear;
+  }
+
+  /* ---------------------------------------------------------------
+     Skills: a star map. Names stay in the normal text colour; only
+     stars and lines change when a constellation lights up.
+     --------------------------------------------------------------- */
+  .constellation {
+    cursor: pointer;
+  }
+
+  .constellation-lines {
+    fill: none;
+    stroke: theme("colors.line.DEFAULT");
+    transition:
+      clip-path 1s var(--ease-smooth) 0.15s,
+      stroke 0.3s ease;
+    clip-path: inset(0);
+  }
+
+  [data-reveal="hidden"] .constellation-lines {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  .skill-star {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 44px;
+    padding-left: calc(var(--offset) + 16px);
+    line-height: 1.25;
+  }
+
+  .skill-star::before {
+    content: "";
+    position: absolute;
+    left: calc(var(--offset) - 4px);
+    top: calc(50% - 4px);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px theme("colors.surface");
+    transition: box-shadow 0.3s ease;
+  }
+
+  @media (min-width: 1024px) {
+    [data-reveal="hidden"] .constellation-lines {
+      clip-path: inset(0 100% 0 0);
+    }
+
+    .skill-star {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      height: auto;
+      padding: 0;
+      white-space: nowrap;
+      transform: translate(-50%, 12px);
+    }
+
+    .skill-star[data-side="above"] {
+      transform: translate(-50%, calc(-100% - 12px));
+    }
+
+    .skill-star::before {
+      left: calc(50% - 4px);
+      top: -16px;
+    }
+
+    .skill-star[data-side="above"]::before {
+      top: auto;
+      bottom: -16px;
+    }
+  }
+
+  .constellation:is(:hover, :focus-within, [data-lit]) .constellation-lines {
+    stroke: var(--accent);
+  }
+
+  .constellation:is(:hover, :focus-within, [data-lit]) .skill-star::before {
+    box-shadow:
+      0 0 0 3px rgba(52, 211, 153, 0.25),
+      0 0 14px 3px rgba(52, 211, 153, 0.6);
+  }
+
+  /* ---------------------------------------------------------------
+     Flight path: planets are lit unless a ship is on its way.
+     --------------------------------------------------------------- */
+  .waypoint-planet {
+    stroke: var(--accent);
+    fill: #14503f;
+    filter: drop-shadow(0 0 5px rgba(52, 211, 153, 0.65));
+    transition:
+      stroke 0.4s ease,
+      fill 0.4s ease,
+      filter 0.4s ease;
+  }
+
+  .waypoint-path {
+    stroke: var(--accent);
+    transition: stroke 0.4s ease;
+  }
+
+  [data-sky] .waypoint:not([data-lit]) .waypoint-planet {
+    stroke: var(--line);
+    fill: theme("colors.surface");
+    filter: none;
+  }
+
+  [data-sky] .waypoint:not([data-lit]) .waypoint-path {
+    stroke: var(--line);
+  }
+
+  /* ---------------------------------------------------------------
+     Landing: lights come on one after another, then a radio signal
+     leaves the e-mail panel three times.
+     --------------------------------------------------------------- */
+  .pad-line {
+    stroke: var(--line);
+    transition: stroke 0.5s ease;
+  }
+
+  .pad-light {
+    fill: theme("colors.accent.muted");
+    filter: drop-shadow(0 0 5px var(--accent));
+    transition:
+      fill 0.25s ease calc(var(--i) * 70ms),
+      filter 0.25s ease calc(var(--i) * 70ms);
+  }
+
+  [data-sky]:not([data-landed]) .pad-light {
+    fill: var(--line);
+    filter: none;
+  }
+
+  [data-landed] .pad-line {
+    stroke: #2b8566;
+  }
+
+  .radio-signal {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .radio-signal > span {
+    position: absolute;
+    left: -280px;
+    top: -280px;
+    width: 560px;
+    height: 560px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    opacity: 0;
+  }
+
+  [data-landed] .radio-signal > span {
+    animation: radio 3.6s ease-out 0.8s 3;
+  }
+
+  [data-landed] .radio-signal > span:nth-child(2) {
+    animation-delay: 1.4s;
+  }
+
+  [data-landed] .radio-signal > span:nth-child(3) {
+    animation-delay: 2s;
+  }
+
   /* Round scanner frame around the portrait: tick marks + a turning arc. */
   .scanner {
     position: relative;
@@ -257,6 +455,41 @@
 
   .no-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+}
+
+@keyframes file-open {
+  from {
+    clip-path: inset(0 0 calc(100% - 2.6rem) 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes scan-line {
+  0%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+/* Never above 0.3, so text keeps its contrast where a wave passes behind it. */
+@keyframes radio {
+  from {
+    opacity: 0.3;
+    transform: scale(0.2);
+  }
+  60% {
+    opacity: 0.26;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1);
   }
 }
 

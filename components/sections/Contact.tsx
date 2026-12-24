@@ -3,6 +3,7 @@ import { contactMethods, ContactMethod } from "@/data/portfolio";
 import { GithubIcon, LinkedinIcon, FacebookIcon } from "@/components/ui/BrandIcons";
 import Reveal from "@/components/ui/Reveal";
 import Panel from "@/components/ui/Panel";
+import LandingPad from "@/components/space/LandingPad";
 
 const icons: Record<ContactMethod["icon"], React.ComponentType<{ className?: string }>> = {
   mail: Mail,
@@ -31,7 +32,8 @@ export default function Contact() {
               Direct Inquiries
             </>
           }
-          bodyClassName="px-4 py-8 sm:p-8 lg:p-12"
+          // Clips the radio waves, which grow wider than the cards.
+          bodyClassName="overflow-clip px-4 py-8 sm:p-8 lg:p-12"
         >
           <div className="mb-10 text-center">
             <h2 className="mx-auto max-w-2xl text-balance text-2xl font-semibold tracking-tight text-ink lg:text-3xl">
@@ -48,7 +50,14 @@ export default function Contact() {
             {contactMethods.map((method, index) => {
               const Icon = icons[method.icon];
               return (
-                <Reveal key={method.label} delay={index * 40} className={CARD_WIDTH}>
+                <Reveal key={method.label} delay={index * 40} className={`relative ${CARD_WIDTH}`}>
+                  {method.icon === "mail" && (
+                    <span className="radio-signal" aria-hidden="true">
+                      <span />
+                      <span />
+                      <span />
+                    </span>
+                  )}
                   <Panel
                     as="a"
                     size="sm"
@@ -88,8 +97,7 @@ export default function Contact() {
         </Panel>
       </Reveal>
 
-      {/* Free space where the ship ends its flight. */}
-      <div data-landing="" aria-hidden="true" className="mx-auto mt-6 h-28 w-56" />
+      <LandingPad />
     </section>
   );
 }

@@ -12,14 +12,41 @@ function PanelTitle({ icon: Icon, title }: { icon: typeof Briefcase; title: stri
   );
 }
 
-/** One stop on the timeline: a rail with a marker beside the entry. */
-function TimelineEntry({ children }: { children: React.ReactNode }) {
+/** Three looks, so neighbouring planets differ: banded, ringed and cratered. */
+const planetDetails = [
+  <path key="bands" d="M4.4 9.5Q12 12.5 19.6 9.5M4.4 14.5Q12 17.5 19.6 14.5" />,
+  <ellipse key="ring" cx="12" cy="12" rx="11.5" ry="3.4" transform="rotate(-20 12 12)" />,
+  <path key="craters" d="M8 10a1.8 1.8 0 1 0 .1 0M15 14.5a2.2 2.2 0 1 0 .1 0M14.5 7a1 1 0 1 0 .1 0" />,
+];
+
+/**
+ * One stop on the flight path: a small planet, joined to the next by a curve.
+ * The planet lights up when the ship passes it (`data-lit`, set by the flight).
+ */
+function TimelineEntry({ index, children }: { index: number; children: React.ReactNode }) {
   return (
-    <li className="relative border-l border-line pl-5">
-      <span
+    <li data-waypoint="" className="waypoint group/stop relative pb-7 pl-9 last:pb-0">
+      <svg
         aria-hidden="true"
-        className="absolute -left-[5px] top-1 h-[9px] w-[9px] rounded-full border border-accent bg-surface"
-      />
+        className="waypoint-path absolute left-0 top-7 h-[calc(100%-1.75rem)] w-6 group-last/stop:hidden"
+        viewBox="0 0 24 100"
+        preserveAspectRatio="none"
+        fill="none"
+      >
+        <path
+          d="M12 0C26 30 -2 70 12 100"
+          strokeDasharray="3 5"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+      <svg
+        aria-hidden="true"
+        className="waypoint-planet absolute left-0 top-0 h-6 w-6 overflow-visible"
+        viewBox="0 0 24 24"
+      >
+        <circle cx="12" cy="12" r="8" />
+        <g fill="none">{planetDetails[index % planetDetails.length]}</g>
+      </svg>
       {children}
     </li>
   );
@@ -49,9 +76,9 @@ function CareerPanel({
       headerAs="h3"
       header={<PanelTitle icon={icon} title={title} />}
     >
-      <ol className="space-y-6">
-        {items.map((item) => (
-          <TimelineEntry key={item.title}>
+      <ol>
+        {items.map((item, index) => (
+          <TimelineEntry key={item.title} index={index}>
             <EntryMeta period={item.period} tag={item.tag} />
             <h4 className="text-base font-semibold text-ink">{item.title}</h4>
             <p className="mb-1.5 text-sm text-ink-muted">{item.subtitle}</p>
@@ -99,8 +126,8 @@ export default function ExperienceEducationLanguages() {
       <Reveal className="mt-6">
         <Panel headerAs="h3" header={<PanelTitle icon={School} title="HRD Center Trainee" />}>
           <ol className="grid gap-8 lg:grid-cols-2">
-            {training.map((course) => (
-              <TimelineEntry key={course.name}>
+            {training.map((course, index) => (
+              <TimelineEntry key={course.name} index={index + 1}>
                 <EntryMeta period={course.period} tag={course.status} />
                 <h4 className="text-base font-semibold text-ink">{course.name}</h4>
                 <p className="mb-3 font-mono text-xs text-ink-muted">{course.schedule}</p>

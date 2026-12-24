@@ -35,7 +35,7 @@ export function drawShip(context: CanvasRenderingContext2D, view: Flight["view"]
     corners.forEach(([x, y], i) => (i ? context.lineTo(x, y) : context.moveTo(x, y)));
   };
 
-  const length = (0.3 + view.thrust * 1.7) * (1 + Math.sin(time * 11) * 0.07);
+  const length = (0.3 + view.thrust * 1.7) * (1 + Math.sin(time * 11) * 0.07) * view.engine;
   context.fillStyle = SHIP_COLORS.flame;
   context.beginPath();
   trace([
@@ -44,6 +44,15 @@ export function drawShip(context: CanvasRenderingContext2D, view: Flight["view"]
     place([0, ENGINE_Y - length, 0.08]),
   ]);
   context.fill();
+
+  if (view.beam) {
+    context.globalAlpha = view.beam.strength * 0.8;
+    context.strokeStyle = SHIP_COLORS.hull;
+    context.beginPath();
+    trace([[view.x, view.y], [view.beam.x, view.beam.y]]);
+    context.stroke();
+    context.globalAlpha = 1;
+  }
 
   const points = SHIP_VERTICES.map(place);
   context.fillStyle = SHIP_COLORS.fill;

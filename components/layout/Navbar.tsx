@@ -50,7 +50,7 @@ export default function Navbar() {
       <nav
         aria-label="Main"
         className={`no-scrollbar pointer-events-auto flex max-w-full items-center overflow-x-auto border p-1 transition-colors duration-300 sm:gap-1 ${
-          scrolled ? "border-line bg-canvas/95" : "border-transparent"
+          scrolled ? "border-line bg-canvas" : "border-transparent"
         }`}
       >
         {links.map((link) => {

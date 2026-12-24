@@ -3,7 +3,7 @@ import { projects } from "@/data/portfolio";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Button from "@/components/ui/Button";
 import Tag from "@/components/ui/Tag";
-import Reveal from "@/components/ui/Reveal";
+import ScanReveal from "@/components/ui/ScanReveal";
 import Panel from "@/components/ui/Panel";
 
 export default function FeaturedProjects() {
@@ -17,15 +17,11 @@ export default function FeaturedProjects() {
       />
 
       <div className="grid gap-6 lg:grid-cols-2">
-        {projects.map((project, index) => (
-          <Reveal
-            key={project.title}
-            delay={index * 80}
-            className="h-full"
-          >
+        {projects.map((project) => (
+          <ScanReveal key={project.title} className="h-full">
             <Panel
               as="article"
-              tilt={3}
+              tilt={4}
               className="h-full"
               bodyClassName="flex flex-col p-5 sm:p-6"
               header={
@@ -109,7 +105,7 @@ export default function FeaturedProjects() {
                 )}
               </div>
             </Panel>
-          </Reveal>
+          </ScanReveal>
         ))}
       </div>
     </section>

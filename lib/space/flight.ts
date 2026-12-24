@@ -2,6 +2,7 @@ import { gsap } from "gsap";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { endOpening, VISITED_KEY } from "./opening";
+import { scanPoint } from "./scan";
 import { REST_HEADING, REST_ROLL } from "./ship";
 
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
@@ -80,6 +81,26 @@ function planRoute(maxScroll: number): Stop[] {
     { s: height * 0.42, x: sides.right, y: cruiseY, scale: cruise },
   ];
 
+  // Beside each row of projects the ship drifts back against the page, so it
+  // passes the cards slowly while it scans them.
+  const firstCrossing =
+    (document.getElementById("skills")?.getBoundingClientRect().top ?? Infinity) +
+    scroll - 170 - cruiseY;
+  const rows = new Map<number, number>();
+  for (const card of document.querySelectorAll("#projects [data-scan]")) {
+    const { top, bottom } = card.getBoundingClientRect();
+    rows.set(Math.round(top + scroll), bottom + scroll);
+  }
+  for (const [top, bottom] of rows) {
+    const from = Math.max(top - height * 0.72, stops[stops.length - 1].s + 80);
+    const to = Math.min(bottom - height * 0.5, firstCrossing - 120);
+    if (to - from < 200) continue;
+    stops.push(
+      { s: from, x: sides.right, y: height * 0.56, scale: cruise },
+      { s: to, x: sides.right, y: height * 0.34, scale: cruise }
+    );
+  }
+
   // Change sides in the gap above each section; phones stay on one edge.
   let side: "left" | "right" = "right";
   if (!phone) {
@@ -115,7 +136,7 @@ function planRoute(maxScroll: number): Stop[] {
     route.push({
       s: maxScroll,
       x: pad.left + pad.width / 2,
-      y: pad.top + scroll + pad.height * 0.45 - maxScroll,
+      y: pad.top + scroll + pad.height * 0.5 - maxScroll,
       scale: Math.min(pad.height * 0.3, MAX_SCALE),
     });
   }
@@ -128,8 +149,9 @@ function sampleRoute(route: Stop[], s: number) {
   const a = route[i];
   const b = route[i + 1] ?? a;
   const t = b.s > a.s ? clamp((s - a.s) / (b.s - a.s), 0, 1) : 0;
-  // The first leg starts at full sideways speed, so the ship leaves nose first.
-  const across = i === 0 ? 1 - (1 - t) * (1 - t) : smooth(t);
+  // The first leg starts at full sideways speed: the ship leaves nose first and
+  // is past the end of the bio before it gets down to that line.
+  const across = i === 0 ? 1 - (1 - t) ** 3 : smooth(t);
   return {
     x: lerp(a.x, b.x, across),
     y: lerp(a.y, b.y, smooth(t)),
@@ -153,10 +175,14 @@ export function createFlight() {
     roll: REST_ROLL,
     /** 0 idle to 1 full speed. */
     thrust: 0,
+    /** Fades to 0 once the ship has landed. */
+    engine: 1,
     /** 0 still stars to 1 light speed. */
     warp: 0,
     /** Newest first. y is a page position; life runs from 1 to 0. */
     trail: [] as { x: number; y: number; life: number }[],
+    /** Where the scanning beam ends, while a card is being scanned. */
+    beam: null as { x: number; y: number; strength: number } | null,
   };
 
   // GSAP eases `scroll.s` towards the real scroll position.
@@ -168,6 +194,8 @@ export function createFlight() {
   let direction = 1;
   let speed = 0;
   let turnRate = 0;
+  let landed = false;
+  let waypoints: { element: HTMLElement; y: number; lit: boolean }[] = [];
   let time = 0;
   /** Seconds into the opening, or null when it is not playing. */
   let opening: number | null = null;
@@ -179,6 +207,26 @@ export function createFlight() {
   function plan() {
     maxScroll = ScrollTrigger.maxScroll(window);
     route = planRoute(maxScroll);
+    waypoints = Array.from(document.querySelectorAll<HTMLElement>("[data-waypoint]"), (element) => ({
+      element,
+      y: element.getBoundingClientRect().top + window.scrollY + 12,
+      lit: "lit" in element.dataset,
+    }));
+  }
+
+  /** Lights up what the ship has reached; CSS does the rest. */
+  function updatePage(pageY: number, s: number) {
+    for (const waypoint of waypoints) {
+      const lit = pageY >= waypoint.y;
+      if (lit === waypoint.lit) continue;
+      waypoint.lit = lit;
+      waypoint.element.toggleAttribute("data-lit", lit);
+    }
+    const down = maxScroll > 0 && maxScroll - s < (landed ? 24 : 6) && (landed || speed < 60);
+    if (down !== landed) {
+      landed = down;
+      document.documentElement.toggleAttribute("data-landed", landed);
+    }
   }
 
   /** In-page links fly to their section. Scrolling by hand takes over. */
@@ -250,6 +298,9 @@ export function createFlight() {
       started = false;
       view.visible = false;
       view.trail.length = 0;
+      landed = false;
+      document.documentElement.removeAttribute("data-landed");
+      waypoints.forEach(({ element }) => element.removeAttribute("data-lit"));
     };
   }
 
@@ -300,9 +351,13 @@ export function createFlight() {
     if (Math.abs(scrollSpeed) > 30) direction = Math.sign(scrollSpeed);
 
     // Point along the route (backwards when flying up), or rest beside the name.
+    // On final approach, turn nose up and settle flat on the platform.
+    const landing = maxScroll > 0 ? 1 - clamp((maxScroll - s) / 90, 0, 1) : 0;
     let heading = REST_HEADING;
     if (arriving > 0.02) {
       heading = Math.atan2(-(x - previous.x), -(pageY - previous.y));
+    } else if (landing > 0) {
+      heading = 0;
     } else if (s > 4) {
       const ahead = sampleRoute(route, s + 3);
       const behind = sampleRoute(route, s - 3);
@@ -316,16 +371,19 @@ export function createFlight() {
 
     // Lean into turns, and a little into sideways flight.
     const lean = clamp(-turnRate * 0.28, -0.9, 0.9) - Math.sin(view.heading) * -0.35;
-    view.roll = damp(view.roll, s <= 4 && arriving === 0 ? REST_ROLL : lean, 7, delta);
+    view.roll = damp(view.roll, s <= 4 && arriving === 0 ? REST_ROLL : lean * (1 - landing), 7, delta);
 
     view.thrust = damp(view.thrust, clamp(speed / 1600, 0, 1), 8, delta);
 
     // Float when almost still.
     const idle = 1 - clamp(speed / 120, 0, 1);
-    const reach = scale * 0.11 * idle;
+    const reach = scale * 0.11 * idle * (1 - landing);
     view.x = x + Math.sin(time * 0.9) * reach * 0.6;
     view.y = y + Math.sin(time * 1.4) * reach;
     view.scale = scale;
+    view.engine = damp(view.engine, landed ? 0 : 1, 5, delta);
+    view.beam = view.visible ? scanPoint(view.x) : null;
+    updatePage(pageY, s);
 
     // Trail, left behind on the page.
     for (const point of view.trail) point.life -= delta / TRAIL_SECONDS;

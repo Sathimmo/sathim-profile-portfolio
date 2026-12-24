@@ -9,6 +9,7 @@ import {
   Float32BufferAttribute,
   type BufferAttribute,
   type Group,
+  type LineBasicMaterial,
   type LineSegments,
   type Mesh,
 } from "three";
@@ -98,6 +99,30 @@ function Trail({ flight }: { flight: Flight }) {
   );
 }
 
+/** Thin line from the ship to the light line crossing a project card. */
+function Beam({ flight }: { flight: Flight }) {
+  const line = useRef<LineSegments>(null);
+  const shape = useMemo(() => geometry([0, 0, 0, 0, 0, 0]), []);
+
+  useFrame(({ size }) => {
+    if (!line.current) return;
+    const { beam, x, y } = flight.view;
+    line.current.visible = beam !== null;
+    if (!beam) return;
+    const position = line.current.geometry.getAttribute("position") as BufferAttribute;
+    position.setXYZ(0, x - size.width / 2, size.height / 2 - y, TRAIL_Z);
+    position.setXYZ(1, beam.x - size.width / 2, size.height / 2 - beam.y, TRAIL_Z);
+    position.needsUpdate = true;
+    (line.current.material as LineBasicMaterial).opacity = beam.strength * 0.8;
+  });
+
+  return (
+    <lineSegments ref={line} geometry={shape} visible={false} frustumCulled={false}>
+      <lineBasicMaterial color={SHIP_COLORS.hull} transparent depthWrite={false} />
+    </lineSegments>
+  );
+}
+
 export default function Ship({ flight }: { flight: Flight }) {
   const root = useRef<Group>(null);
   const heading = useRef<Group>(null);
@@ -131,7 +156,7 @@ export default function Ship({ flight }: { flight: Flight }) {
     heading.current.rotation.z = view.heading;
     roll.current.rotation.y = view.roll;
     const flicker = 1 + Math.sin(time.current * 11) * 0.07;
-    flame.current.scale.y = (0.3 + view.thrust * 1.7) * flicker;
+    flame.current.scale.y = Math.max((0.3 + view.thrust * 1.7) * flicker * view.engine, 0.001);
   });
 
   return (
@@ -165,6 +190,7 @@ export default function Ship({ flight }: { flight: Flight }) {
         </group>
       </group>
       <Trail flight={flight} />
+      <Beam flight={flight} />
     </>
   );
 }
