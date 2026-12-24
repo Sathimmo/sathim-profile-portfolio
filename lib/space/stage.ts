@@ -1,6 +1,7 @@
 import { gsap } from "gsap";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { Vector3 } from "three";
+import { createHunt } from "./hunt";
 import { type ArmPose, restArm, type RobotPose } from "./models/robot";
 import type { ShipPose } from "./models/ship";
 import { clamp, lerp, ramp, shortestTurn, Spring } from "./motion";
@@ -98,8 +99,11 @@ export function createStage() {
       left: restArm(1), right: restArm(-1), thrust: 0.2,
     } as RobotPose,
   };
+  const hunt = createHunt();
   const view = {
     ship,
+    /** Meteors, and what the ship shoots at them. */
+    hunt: hunt.view,
     robot,
     /** 0 still stars to 1 light speed. */
     warp: 0,
@@ -336,6 +340,8 @@ export function createStage() {
       const stop = next ?? last;
       if (stop) goal = clamp(stop.y - scroll, height * 0.2, height * 0.8);
     }
+    // Leave room below the nose to shoot.
+    if (hunt.target) goal = height * 0.42;
     laneY.step(goal, boosted ? 0.2 : 0.45, delta);
 
     const place = shipPlace();
@@ -357,6 +363,14 @@ export function createStage() {
       nose = REST_HEADING + shortestTurn(REST_HEADING, course) * cruising;
       pitch = lerp(REST_TILT, lerp(0.6, 0.95, moving), cruising);
       bank = -Math.cos(scroll / 270) * 0.42 * moving * cruising;
+    }
+
+    const prey = hunt.target;
+    if (prey && cruising > 0) {
+      const aim = Math.atan2(prey.x - ship.x, Math.max(prey.y - ship.y, 60));
+      nose += shortestTurn(nose, aim) * cruising;
+      pitch = lerp(pitch, 0.95, cruising);
+      bank *= 0.3;
     }
 
     if (opening !== null) {
@@ -480,6 +494,17 @@ export function createStage() {
       jetRight: Math.max(turnRate < 0 ? jets : 0, ramp(settle.velocity, 0.1, 0.8) * 0.8),
       legs: legs.value,
       engines: engines.value,
+    });
+    hunt.update({
+      time,
+      down: Math.max(scrollSpeed.value, 0) * delta,
+      free: shipLane && cruising > 0.9 && !boosted && !nearPad && opening === null,
+      laneX: laneLeft.x,
+      height,
+      nose: {
+        x: x + Math.sin(ship.heading) * scale * 3.9,
+        y: y + Math.cos(ship.heading) * Math.sin(ship.tilt) * scale * 3.9,
+      },
     });
     view.pad = landing && {
       x: landing.x,

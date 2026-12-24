@@ -17,6 +17,7 @@ import {
 } from "three";
 import { GLOW_LAYER } from "./glow";
 import { createRobot, disposeModel } from "./models/robot";
+import { createMeteor } from "./models/meteor";
 import { ball, creased, join, lathe, place, plate } from "./models/shapes";
 import { createShip, markSolid } from "./models/ship";
 import type { Stage } from "./stage";
@@ -147,9 +148,14 @@ export function createCrew(stage: Stage, quality: "high" | "low") {
   const platform = createPlatform();
   const dust = createDust(quality === "high" ? 90 : 50);
   const beam = createBeam();
+  const meteor = quality === "high" ? createMeteor() : null;
   markSolid(platform.group);
   platform.group.add(dust);
   group.add(ship.group, robot.group, platform.group, beam.mesh);
+  if (meteor) {
+    markSolid(meteor.group);
+    group.add(meteor.group, meteor.shots);
+  }
 
   const turn = new Euler();
   const facing = new Quaternion();
@@ -196,6 +202,8 @@ export function createCrew(stage: Stage, quality: "high" | "low") {
         robot.group.scale.setScalar(scale);
         robot.update(view.robot.pose, time, scale * 0.045 * dpr);
       }
+
+      meteor?.update(view.hunt, time, width, height, dpr);
 
       const { pad } = view;
       platform.group.visible = pad !== null && pad.y > -120 && pad.y < height + 160;
